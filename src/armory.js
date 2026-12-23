@@ -23,10 +23,10 @@ window.IsleGear=(()=>{
   }
   a.visible=false;return a
  }
- function person(g,role,variant=0){
+ function person(g,role,variant=0,job=''){
   const {arms,neck}=g.userData.rig
-  const boss=role==='chief',hero=role==='hero',pirate=['raider','thief','slinger','chief'].includes(role)
-  const blade=hero||boss||role==='shield'||role==='raider'
+  const boss=role==='chief',hero=role==='hero',pirate=['raider','thief','slinger','chief','shield_pirate','bomber'].includes(role)
+  const blade=hero||boss||role==='shield'||role==='raider'||role==='shield_pirate'
   const right=group(arms[1],0,-.29,0),left=group(arms[0],0,-.29,0)
   const extras={right,left}
   if(hero||boss||role==='shield'){
@@ -79,7 +79,7 @@ window.IsleGear=(()=>{
    for(const x of [-1,1])part(right,'gem',gold,x*.185,-.169,0,.05,.129,.05).rotation.z=x*.6
    part(right,'gem',hero?0xf2fdff:steel,0,-.126-l*.5,0,.112,l*.59,.078,hero)
    part(right,'gem',hero?0x46cbff:ink,0,-.15-l*.42,.044,.039,l*.48,.052,hero)
-   if(!pirate){
+   if(!pirate||role==='shield_pirate'){
     part(left,'pole',gold,-.067,0,0,.301,.089,.352).rotation.z=PI/2
     part(left,'pole',ink,-.121,0,0,.266,.043,.312).rotation.z=PI/2
     part(left,'gem',ice,-.16,0,0,.048,.182,.123,true)
@@ -96,15 +96,64 @@ window.IsleGear=(()=>{
    part(right,'loop',gold,0,-.684,0,.16,.16,.16)
    part(right,'gem',0x72ffc1,0,-.683,0,.085,.117,.084,true)
    for(let j=0;j<2;j++)box(neck,rose,0,.49,.208,j?.115:.04,j?.04:.115,.023)
+  }else if(role==='bomber'){
+   part(right,'sphere',ink,0,-.22,0,.17,.17,.17);part(right,'gem',0xff8442,0,-.03,0,.06,.09,.06,true)
   }else if(role==='thief'){
    part(right,'loop',steel,0,-.173,0,.103,.137,.112)
   }else{
-   const color=[0xffcb7e,0xe1f4ff,0x90e6b7,0xfc9dad][variant%4]
-   part(g,'pole',color,0,.776,0,.244,.069,.235)
-   box(g,color,.132,.653,.207,.076,.244,.057).rotation.z=.21
-   if(variant%3===0)for(let i of [-1,1])part(neck,'loop',ink,i*.095,.21,.24,.072,.072,.056)
-   if(variant%3===1)for(let i of [-1,1])part(neck,'sphere',0x643c31,i*.232,.181,-.076,.099,.205,.122)
-   if(variant%3===2)part(neck,'gem',gold,.133,.417,.206,.073,.129,.046)
+   // Handcrafted profession-specific silhouettes & props so regional neighbors feel alive and distinct
+   const j=job||''
+   const scarfs=[0xffcb7e,0xd65b6c,0x58a88a,0x7aa6d8,0xe6a168,0xb886c9]
+   const sc=scarfs[variant%scarfs.length]
+   if(j==='守备长'){
+    // Navy-gold officer cape, pauldrons & brass whistle
+    const cape=group(g,0,.72,-.12);part(cape,'cone',0x243b5c,0,-.18,-.12,.34,.72,.12)
+    for(const s of [-1,1])part(arms[(s+1)/2],'sphere',gold,0,.02,0,.13,.09,.13)
+    rod(g,gold,0,.64,.24,.035,.14);rod(right,leather,0,-.14,0,.03,.42);part(right,'sphere',gold,0,-.34,0,.065,.065,.065,true)
+   }else if(j==='铁匠'||j==='刻石人'||j==='木雕师'){
+    // Heavy leather smithing apron, goggles & forge hammer
+    box(g,0x4e3222,0,.46,.22,.36,.52,.07);rod(g,leather,0,.68,0,.26,.05)
+    for(const s of [-1,1])part(neck,'loop',gold,s*.09,.31,.23,.06,.06,.04)
+    rod(right,leather,0,-.14,0,.032,.46);box(right,ink,0,-.36,0,.22,.13,.13)
+   }else if(j==='裁缝'||j==='制帆师'||j==='花笺师'){
+    // Flowing berry shawl, golden ribbon pin & cloth spool
+    part(g,'pole',rose,0,.75,0,.27,.10,.26)
+    box(g,gold,.13,.62,.22,.06,.24,.04).rotation.z=.22
+    part(neck,'gem',0xff98b4,.19,.44,.16,.07,.07,.05,true)
+    rod(left,0xfff0d4,0,-.06,0,.075,.16);rod(left,rose,0,-.06,0,.085,.08)
+   }else if(j==='渔童'||j==='潜水师'||j==='救生员'){
+    // Sailor kerchief, woven creel basket on back & bamboo rod
+    part(g,'pole',0x4b87c4,0,.76,0,.25,.08,.24);box(g,0xfaf4e6,0,.66,.22,.16,.14,.04)
+    part(g,'pole',0xb5864c,0,.56,-.28,.16,.28,.14)
+    const rodObj=rod(right,0xc79a52,0,.22,.28,.018,1.15);rodObj.rotation.x=1.05
+   }else if(j==='养蜂人'||j==='牧场主'||j==='糖果师'){
+    // Cozy apron, warm scarf & honey/milk/candy jar
+    part(g,'pole',sc,0,.76,0,.26,.08,.25)
+    part(left,'pole',j==='养蜂人'?0xf5b841:0xf7f2e8,0,-.10,0,.11,.19,.11)
+    part(left,'loop',gold,0,.02,0,.09,.09,.09)
+   }else if(j==='草药师'||j==='船医'||j==='茶师'){
+    // Herbalist satchel + glowing mint/tea sprig
+    box(g,leather,0,.58,0,.44,.06,.44).rotation.z=.55
+    part(g,'sphere',0x5c3e2c,-.22,.40,-.10,.13,.15,.10)
+    part(right,'gem',0x72e8a8,0,-.12,0,.07,.16,.07,true)
+   }else if(j==='稻田画师'||j==='雪雕师'||j==='风筝匠'){
+    // Artist palette in left hand & brush in right hand
+    part(left,'pole',0xd9ab73,0,-.06,.06,.16,.03,.13)
+    for(let k=0;k<3;k++)part(left,'sphere',[rose,gold,ice][k],(k-1)*.06,-.03,.08,.032,.032,.032)
+    rod(right,leather,0,-.10,.06,.016,.34)
+   }else if(j==='调饮师'||j==='海图师'||j==='星象师'||j==='瞭望员'){
+    // Glowing star-cloak or spyglass/shaker
+    if(j==='星象师'){const cape=group(g,0,.72,-.12);part(cape,'cone',0x2a3566,0,-.20,-.12,.36,.78,.12);part(right,'loop',gold,0,-.12,0,.14,.14,.14);part(right,'gem',ice,0,-.12,0,.06,.06,.06,true)}
+    else if(j==='调饮师'){part(right,'pole',ice,0,-.10,0,.07,.20,.07,true);part(g,'pole',ink,0,.76,0,.25,.07,.24)}
+    else{rod(right,gold,0,-.06,.12,.04,.34).rotation.x=1.25;part(g,'pole',sc,0,.76,0,.25,.08,.24)}
+   }else{
+    // Distinct artisan details (glasses / braids / lantern / bow / violin)
+    part(g,'pole',sc,0,.77,0,.25,.07,.24)
+    box(g,sc,.13,.64,.21,.07,.22,.05).rotation.z=.2
+    if(variant%3===0)for(const s of [-1,1])part(neck,'loop',ink,s*.095,.21,.24,.068,.068,.05)
+    if(variant%3===1)for(const s of [-1,1])part(neck,'sphere',0x643c31,s*.23,.18,-.07,.095,.19,.115)
+    if(variant%3===2){rod(right,leather,0,-.12,0,.025,.38);part(right,'gem',gold,0,-.30,0,.06,.08,.06,true)}
+   }
   }
   return extras
  }
@@ -143,7 +192,10 @@ window.IsleGear=(()=>{
    box(a,0xffedd1,0,0,-.353,.139,.037,.16)
    a.visible=false;return a
  }
- return {person,hammer,bar,chest,ship,arc,arrow,part,group,box}
+ function bomb(scene){
+   const a=group(scene);part(a,'sphere',ink,0,0,0,.19,.19,.19);part(a,'gem',0xff9142,0,.19,0,.07,.11,.07,true);a.visible=false;return a
+ }
+ return {person,hammer,bar,chest,ship,arc,arrow,bomb,part,group,box}
 })()
 
 // The same face, fringe and blue enamel pin in the study and on the shore.

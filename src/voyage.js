@@ -114,6 +114,7 @@ window.VOYAGE=(()=>{
     mesh(tower,'p',0,10.8,0,2.28,5.9,2.28,blue)
     pole(tower,0,13.83,0,.058,1.9,gold);ball(tower,0,14.8,0,.15,gold,true)
     box(tower,.62,14.35,0,1.24,.58,.05,red)
+    world.colliders.push({x:19.9*s,z:-41.8+z,r:1.88})
    }
   }
   // East study, monitor, desk lamp, keyboard, books, a spare chair.
@@ -142,25 +143,25 @@ window.VOYAGE=(()=>{
     }
   }
   for(let i=0;i<5;i++){const x=-16+i;pole(castle,x,.55,-.4,.43,1.1,wood);pole(castle,x,1.1,-.4,.44,.1,gold);mesh(castle,'j',x,1.53,-.4,.22,.44,.22,[0x7dcfff,0xffa6bd,0xfff0a3,0xff956e,0x60ffda][i],true)}
-  site('work',-14,-41.2,'调香与制作');site('archive',-14,-45.25,'阅读旧航海志')
+  wall(-14,-42.2,5.1,1.05);site('work',-14,-41.2,'调香与制作');site('archive',-14,-45.25,'阅读旧航海志')
   site('desk',12.35,-42.2,'打开终端');site('seat',-3,-31,'坐在长椅上',{lift:.4})
-  const bench=MODELS.createBench3D(1);bench.position.set(-3,world.getWalkHeight(-3,-31),-31);scene.add(bench)
+  const bench=MODELS.createBench3D(1);bench.position.set(-3,world.getWalkHeight(-3,-31),-31);scene.add(bench);wall(-3,-31,1.6,.56)
   batch(castle);batch(trim)
   const sy=(x,z)=>world.getWalkHeight(x,z)
   const tree=group(season,3.1,sy(3.1,27),27)
-  fir(tree,0,0,1.2,true);site('gift',3.1,27,'树下的包裹',{radius:2.6},tree)
+  fir(tree,0,0,1.2,true);world.colliders.push({x:3.1,z:27,r:2.12});site('gift',3.1,27,'树下的包裹',{radius:3.5},tree)
   const arch=group(season,0,4.24,-35.55);garland(arch,0,4,0,15)
-  for(const s of [-1,1])fir(arch,s*4,0,.81,true)
+  for(const s of [-1,1]){fir(arch,s*4,0,.81,true);world.colliders.push({x:s*4,z:-35.55,r:1.32})}
   const mail=group(scene,-2.77,sy(-2.77,25.45),25.45)
   pole(mail,0,.58,0,.1,1.14,wood);box(mail,0,1.15,0,.86,.65,.61,red);box(mail,0,1.5,0,1,.13,.75,pale);box(mail,0,1.23,.314,.53,.081,.04,0x39394c);box(mail,0,1,.318,.44,.15,.04,gold)
-  site('mail',-2.77,25.45,'取信')
+  world.colliders.push({x:-2.77,z:25.45,r:.46});site('mail',-2.77,25.45,'取信')
   person('post','小邮差 · 栗子',-4.32,24.3,red,'top')
   person('doc','药师 · 白芷',3.2,-30,0x508f80,'chef')
   person('baker','面包师 · 南希',-4.8,12.6,0xbf6e43,'chef')
   const picnic=group(scene,4.22,sy(4.22,17),17)
-  for(let i=-4;i<=4;i++)for(let j=-3;j<=3;j++)box(picnic,.31*i,.065,.31*j,.31,.04,.31,(i+j)%2?cream:0xe18b88)
-  pole(picnic,1,.26,0,.31,.4,oak);site('mat',4.22,17,'野餐垫');batch(picnic)
-  camp(scene,-4.2,sy(-4.2,-24),-24)
+  for(let i=-4;i<=4;i++)for(let j=-3;j<=3;j++)box(picnic,.31*i,.10,.31*j,.31,.05,.31,(i+j)%2?cream:0xe18b88)
+  pole(picnic,1,.28,0,.31,.44,oak);world.colliders.push({x:5.22,z:17,r:.42});site('mat',4.22,17,'野餐垫');batch(picnic)
+  camp(scene,-5.8,sy(-5.8,-24.6),-24.6);world.colliders.push({x:-5.8,z:-24.6,r:.82})
   // New islands, each with its own forest, two landmarks, a puzzle, resource nodes and a ferry.
   function island(k){
     const [name,X,Z,resource,id,tint]=islands[k],g=group(scene,X,0,Z),fixed=group(g,0,0,0)
@@ -242,7 +243,7 @@ window.VOYAGE=(()=>{
     const o=land[k];if(o.loaded||o.busy||location.protocol==='file:')return
     o.busy=true
     try{
-      const r=await fetch('./atlas/coast'+k+'.bin?v=6.0')
+      const r=await fetch('./atlas/coast'+k+'.bin?v=9.0')
       if(!r.ok)throw Error(r.status)
       const buf=await r.arrayBuffer(),n=2048,N=n*n
       if(buf.byteLength!==6*N||active!==k)return

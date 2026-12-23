@@ -509,7 +509,32 @@
     rim.position.y = 0.02;
     g.add(plate, rim);
 
-    if (dishId === 'dish_berry_pancake') {
+    if (dishId === 'dish_berry_pancake' || dishId === 'dish_pancake_tower' || dishId === 'dish_millefeuille' || dishId === 'dish_souffle' || dishId === 'dish_pudding' || dishId === 'dish_cheese_tart') {
+      const cakeMat = getMat('d_ck_' + dishId, dishId === 'dish_pudding' ? 0xf2c968 : dishId === 'dish_souffle' ? 0xf5d68a : 0xd68c36, 0.65, 0.02);
+      const creamMat = getMat('d_cr', 0xede3d3, 0.62, 0.0);
+      const layers = dishId === 'dish_pancake_tower' ? 4 : dishId === 'dish_pudding' ? 1 : 3;
+      for (let i = 0; i < layers; i++) {
+        const layer = new THREE.Mesh(new THREE.CylinderGeometry(0.15 - i * 0.012, 0.16 - i * 0.01, dishId === 'dish_pudding' ? 0.12 : 0.045, 14), cakeMat);
+        layer.position.y = (dishId === 'dish_pudding' ? 0.08 : 0.045) + i * 0.046;
+        g.add(layer);
+      }
+      const cream = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), dishId === 'dish_pudding' ? getMat('d_caramel', 0x9c481e, 0.3, 0.05) : creamMat);
+      cream.scale.y = 0.62;
+      cream.position.y = dishId === 'dish_pudding' ? 0.145 : 0.06 + layers * 0.044;
+      g.add(cream);
+      const topBerry = createStrawberry3D(0.42);
+      topBerry.position.y = cream.position.y + 0.055;
+      g.add(topBerry);
+    } else if (dishId === 'dish_seafood_pot' || dishId === 'dish_truffle_soup' || dishId === 'dish_mystery') {
+      const bowlMat = getMat('d_bw_' + dishId, dishId === 'dish_mystery' ? 0x4c3563 : 0x8f4e32, 0.55, 0.12);
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.13, 16), bowlMat);
+      bowl.position.y = 0.085;
+      g.add(bowl);
+      const col = dishId === 'dish_mystery' ? 0x9b5de5 : dishId === 'dish_truffle_soup' ? 0xc7a882 : 0xf0be54;
+      const soupTop = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.028, 14), getMat('d_sp_' + col, col, 0.25, 0.05));
+      soupTop.position.y = 0.145;
+      g.add(soupTop);
+    } else if (false && dishId === 'dish_berry_pancake') {
       const cakeMat = getMat('d_ck', 0xd68c36, 0.72, 0.0);
       const creamMat = getMat('d_cr', 0xede3d3, 0.62, 0.0);
       for (let i = 0; i < 3; i++) {
@@ -778,6 +803,203 @@
     return g;
   }
 
+
+  function createHeater3D(scale) {
+    const g = new THREE.Group();
+    const stone = getMat('ht_s', 0x6f7582, 0.86, 0.08);
+    const gold = getMat('ht_g', 0xe6b450, 0.34, 0.56);
+    const core = getMat('ht_c', 0xff9238, 0.25, 0.05, 0xff6e1f, 0.92);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 0.52, 12), stone);
+    base.position.y = 0.26; base.castShadow = true; g.add(base);
+    const brazier = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.36, 0.36, 12), gold);
+    brazier.position.y = 0.70; g.add(brazier);
+    const ember = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), core);
+    ember.position.y = 1.05; g.add(ember);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.03, 8, 22), gold);
+    ring.rotation.x = Math.PI * 0.5; ring.position.y = 0.96; g.add(ring);
+    g.userData.ember = ember;
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
+  function createSwing3D(scale) {
+    const g = new THREE.Group();
+    const wood = getMat('sw_w', 0x7a4e36, 0.84, 0.04);
+    const oak = getMat('sw_o', 0xb67e52, 0.80, 0.04);
+    const petal = getMat('sw_p', 0xf4a0bc, 0.70, 0.02);
+    const rope = getMat('sw_r', 0xdcc399, 0.9, 0.0);
+    [-1.15, 1.15].forEach((sx) => {
+      [-0.52, 0.52].forEach((sz) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.55, 8), wood);
+        leg.position.set(sx, 1.22, sz * 0.65);
+        leg.rotation.x = sz > 0 ? -0.24 : 0.24;
+        leg.castShadow = true;
+        g.add(leg);
+      });
+    });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 10), wood);
+    beam.rotation.z = Math.PI * 0.5; beam.position.y = 2.42; beam.castShadow = true; g.add(beam);
+    for (let i = -4; i <= 4; i++) {
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 7), i % 2 ? petal : getMat('sw_l', 0x4ea35d, 0.8, 0));
+      fl.position.set(i * 0.27, 2.48 + Math.sin(i) * 0.04, 0.06); g.add(fl);
+    }
+    const seatPivot = new THREE.Group();
+    seatPivot.position.set(0, 2.38, 0);
+    [-0.68, 0.68].forEach((rx) => {
+      const rp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.72, 6), rope);
+      rp.position.set(rx, -0.86, 0); seatPivot.add(rp);
+    });
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.10, 0.56), oak);
+    seat.position.set(0, -1.72, 0); seat.castShadow = true; seatPivot.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.42, 0.08), oak);
+    back.position.set(0, -1.48, -0.24); seatPivot.add(back);
+    g.add(seatPivot);
+    g.userData.seatPivot = seatPivot;
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
+  function createTurret3D(scale) {
+    const g = new THREE.Group();
+    const stone = getMat('tr_s', 0x757b88, 0.86, 0.12);
+    const wood = getMat('tr_w', 0x734933, 0.85, 0.04);
+    const gold = getMat('tr_g', 0xebb952, 0.34, 0.58);
+    const gem = getMat('tr_gem', 0x6ae8ff, 0.2, 0.2, 0x3ec8f2, 0.72);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.68, 1.75, 8), stone);
+    base.position.y = 0.875; base.castShadow = true; g.add(base);
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.62, 0.24, 8), wood);
+    deck.position.y = 1.85; g.add(deck);
+    const head = new THREE.Group();
+    head.position.set(0, 2.15, 0);
+    const bow = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.09, 0.14), gold);
+    bow.position.set(0, 0.08, 0.18); head.add(bow);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.92), wood);
+    rail.position.set(0, 0.06, 0.12); head.add(rail);
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), gem);
+    crystal.position.set(0, 0.26, 0.02); head.add(crystal);
+    g.add(head);
+    g.userData.turretHead = head;
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
+  function createObservatory3D(scale) {
+    const g = new THREE.Group();
+    const marble = getMat('ob_m', 0xe5dccd, 0.72, 0.05);
+    const gold = getMat('ob_g', 0xebb952, 0.30, 0.65);
+    const star = getMat('ob_s', 0x8beeff, 0.2, 0.1, 0x57d6ff, 0.78);
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.38, 0.42, 16), marble);
+    plinth.position.y = 0.21; plinth.receiveShadow = true; plinth.castShadow = true; g.add(plinth);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 1.35, 12), marble);
+    col.position.y = 1.08; g.add(col);
+    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.45, 12), gold);
+    scope.position.set(0, 1.88, 0.12); scope.rotation.x = -0.68; g.add(scope);
+    const rings = new THREE.Group();
+    rings.position.set(0, 2.45, 0);
+    const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.032, 8, 28), gold);
+    const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.026, 8, 24), gold);
+    r2.rotation.x = Math.PI * 0.4;
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), star);
+    rings.add(r1, r2, orb);
+    g.add(rings);
+    g.userData.rings = rings;
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
+  function createArch3D(scale) {
+    const g = new THREE.Group();
+    const wood = getMat('ar_w', 0x7d5139, 0.85, 0.04);
+    const pink = getMat('ar_p', 0xf6a8c6, 0.75, 0.02);
+    const leaf = getMat('ar_l', 0x4ca158, 0.82, 0.0);
+    [-1.18, 1.18].forEach((x) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.4, 8), wood);
+      p.position.set(x, 1.2, 0); p.castShadow = true; g.add(p);
+    });
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.09, 8, 20, Math.PI), wood);
+    arc.position.set(0, 2.35, 0); g.add(arc);
+    for (let i = 0; i <= 10; i++) {
+      const a = (i / 10) * Math.PI;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 7), i % 3 ? pink : leaf);
+      b.position.set(Math.cos(a) * 1.22, 2.35 + Math.sin(a) * 1.22, (i % 2 ? 0.08 : -0.08));
+      g.add(b);
+    }
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
+  function createVault3D(level) {
+    const g = new THREE.Group();
+    const lv = level || 1;
+    const bodyMat = lv === 1 ? getMat('vt_1', 0x7d4c31, 0.8, 0.08) : lv === 2 ? getMat('vt_2', 0x45586e, 0.55, 0.42) : getMat('vt_3', 0x264166, 0.36, 0.58);
+    const trimMat = lv >= 3 ? getMat('vt_t3', 0xffd570, 0.25, 0.72, 0xe8a832, 0.24) : getMat('vt_t1', 0xdfb24c, 0.36, 0.62);
+    const gemMat = lv >= 3 ? getMat('vt_g3', 0x7ef0ff, 0.18, 0.2, 0x42d4ff, 0.85) : getMat('vt_g1', 0xffc857, 0.25, 0.2, 0xeb9b26, 0.55);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.22, 1.25), getMat('vt_st', 0xbdb09d, 0.88, 0.04));
+    plinth.position.y = 0.11; plinth.receiveShadow = true; g.add(plinth);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.86, 0.88), bodyMat);
+    box.position.y = 0.64; box.castShadow = true; g.add(box);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 1.36, 12, 1, false, 0, Math.PI), bodyMat);
+    lid.rotation.z = Math.PI * 0.5; lid.rotation.y = Math.PI * 0.5; lid.position.y = 1.07; g.add(lid);
+    [-0.46, 0.46].forEach((bx) => {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.92, 0.93), trimMat);
+      strap.position.set(bx, 0.65, 0); g.add(strap);
+    });
+    const crest = new THREE.Mesh(new THREE.OctahedronGeometry(lv >= 3 ? 0.24 : 0.16, 0), gemMat);
+    crest.position.set(0, lv >= 3 ? 1.75 : 1.56, 0); g.add(crest);
+    if (lv >= 2) {
+      [-0.78, 0.78].forEach((px) => {
+        const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 1.35, 8), trimMat);
+        pil.position.set(px, 0.72, 0.46); g.add(pil);
+      });
+    }
+    g.userData.crest = crest;
+    return g;
+  }
+
+  function createBottle3D(scale) {
+    const g = new THREE.Group();
+    const glass = new THREE.MeshStandardMaterial({ color: 0x9ce8f5, roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.72, emissive: new THREE.Color(0x42b4d9), emissiveIntensity: 0.35 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.30, 12), glass);
+    body.position.y = 0.15; g.add(body);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.09, 0.14, 10), glass);
+    neck.position.y = 0.35; g.add(neck);
+    const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.08, 8), getMat('bt_c', 0x8f5b38, 0.85, 0));
+    cork.position.y = 0.44; g.add(cork);
+    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.20, 8), getMat('bt_s', 0xfff0c8, 0.7, 0, 0xffd578, 0.35));
+    scroll.position.set(0, 0.16, 0); scroll.rotation.z = 0.25; g.add(scroll);
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
+  function createIceFlower3D(scale) {
+    const g = new THREE.Group();
+    const iceMat = getMat('icf_p', 0x98f2ff, 0.22, 0.15, 0x5cd8ff, 0.65);
+    const coreMat = getMat('icf_c', 0xfff3c4, 0.25, 0.1, 0xffdf80, 0.75);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const pet = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.24, 5), iceMat);
+      pet.position.set(Math.cos(a) * 0.10, 0.12, Math.sin(a) * 0.10);
+      pet.rotation.z = -Math.cos(a) * 0.55; pet.rotation.x = Math.sin(a) * 0.55;
+      g.add(pet);
+    }
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), coreMat);
+    core.position.y = 0.14; g.add(core);
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
+  function createStarIngot3D(scale) {
+    const g = new THREE.Group();
+    const steel = getMat('si_b', 0x9ecbe8, 0.26, 0.72, 0x3f7ca6, 0.22);
+    const gold = getMat('si_g', 0xffd56b, 0.25, 0.75, 0xe8a832, 0.42);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.16), steel);
+    g.add(bar);
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), gold);
+    star.position.y = 0.08; g.add(star);
+    g.scale.setScalar(scale || 1.0);
+    return g;
+  }
+
   function createItemMesh3D(itemId, scale) {
     const s = scale || 1.0;
     if (itemId === 'pumpkin' || itemId === 'seed_pumpkin') return createPumpkin3D(s);
@@ -798,6 +1020,9 @@
     if (itemId === 'wood') return createWoodLog3D(s);
     if (itemId === 'crystal') return createCrystal3D(s);
     if (itemId === 'pearl') return createPearl3D(s);
+    if (itemId === 'ice_flower') return createIceFlower3D(s);
+    if (itemId === 'star_ingot') return createStarIngot3D(s);
+    if (itemId === 'bottle') return createBottle3D(s);
     if (itemId && itemId.startsWith('fish_')) return createFish3D(itemId, s);
     if (itemId && itemId.startsWith('dish_')) return createDish3D(itemId, s);
 
@@ -837,6 +1062,15 @@
     createBench3D,
     createFireworkTube3D,
     createSkyLantern3D,
+    createHeater3D,
+    createSwing3D,
+    createTurret3D,
+    createObservatory3D,
+    createArch3D,
+    createVault3D,
+    createBottle3D,
+    createIceFlower3D,
+    createStarIngot3D,
     createItemMesh3D
   };
 })();

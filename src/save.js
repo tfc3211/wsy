@@ -1,10 +1,10 @@
 // Stable origin-wide key. Content releases migrate the record, never change this namespace.
 window.IsleSave=(()=>{
- const key='yangyang_lantern_isle_v5',legacy='yangyang_lantern_isle_v3_complete',version=6
+ const key='yangyang_lantern_isle_v5',legacy='yangyang_lantern_isle_v3_complete',version=8
  let baseline=null,last=null,lock=false,notice='',rotated=0,enabled=false
  const get=k=>localStorage.getItem(k)
  function parse(raw){
-  if(!raw||raw.length>3000000)throw Error('存档大小异常')
+  if(!raw||raw.length>3500000)throw Error('存档大小异常')
   const d=JSON.parse(raw,(k,v)=>{
     if(['__proto__','prototype','constructor'].includes(k)||typeof v==='string'&&/[<>]/.test(v)||typeof v==='number'&&!Number.isFinite(v))throw Error('无效内容')
     return v
@@ -19,7 +19,7 @@ window.IsleSave=(()=>{
     if(L.watch){
       const a=L.watch,b=a.battle,finite=Number.isFinite
       if(!obj(a)||!obj(a.crew)||!finite(a.hp)||a.hp<0||a.hp>100||!finite(a.wait)||!finite(a.day)||!Object.values(a.crew).every(o=>obj(o)&&finite(o.hp)&&(o.legacy||finite(o.until))))throw Error('守备所记录异常')
-      if(b&&(!obj(b)||!Number.isInteger(b.rank)||b.rank<0||b.rank>3||!finite(b.time)||!finite(b.kills)||!Array.isArray(b.foes)||b.foes.length!==3+Math.max(0,b.rank-1)||!b.foes.every(o=>obj(o)&&[o.x,o.z,o.hp,o.looting].every(finite))||!obj(b.team)||![...Object.values(b.team),b.hero].every(v=>v===null||Array.isArray(v)&&v.length===2&&v.every(finite))))throw Error('海防记录异常')
+      if(b&&(!obj(b)||!Number.isInteger(b.rank)||b.rank<0||b.rank>4||!finite(b.time)||!finite(b.kills)||!Array.isArray(b.foes)||b.foes.length<1||b.foes.length>8||!b.foes.every(o=>obj(o)&&[o.x,o.z,o.hp,o.looting].every(finite))||!obj(b.team)||![...Object.values(b.team),b.hero].every(v=>v===null||Array.isArray(v)&&v.length===2&&v.every(finite))))throw Error('海防记录异常')
     }
     const statsKeys='px pz yaw camYaw camPitch camDist hunger mood energy oil activeBuff'.split(' ')
     for(const k in stats)if(!statsKeys.includes(k)||k!=='activeBuff'&&!Number.isFinite(stats[k]))throw Error('角色记录异常')
@@ -29,7 +29,7 @@ window.IsleSave=(()=>{
  }
  function load(){
   try{
-   baseline=get(key);for(const k of [key,key+'.auto',key+'.manual',key+'.before',legacy]){
+   baseline=get(key);for(const k of [key,key+'.auto',key+'.manual',key+'.before',key+'.v7',key+'.v6',key+'.v5',legacy]){
     const raw=get(k);if(!raw)continue
     try{
       const d=parse(raw);last=raw
@@ -45,7 +45,14 @@ window.IsleSave=(()=>{
   if(lock)throw Error('存档保护中')
   const old=get(key)
   if(old!==baseline){lock=true;throw Error('另一窗口已有新进度，请先导出')}
-  if(old&&rotated===0&&parse(old).schema===5&&!get(key+'.v5'))localStorage.setItem(key+'.v5',old)
+  if(old&&rotated===0){
+   try{
+    const sc=parse(old).schema
+    if(sc===5&&!get(key+'.v5'))localStorage.setItem(key+'.v5',old)
+    if(sc===6&&!get(key+'.v6'))localStorage.setItem(key+'.v6',old)
+    if(sc===7&&!get(key+'.v7'))localStorage.setItem(key+'.v7',old)
+   }catch(e){}
+  }
   if(old&&Date.now()-rotated>120000){parse(old);localStorage.setItem(key+'.auto',old);rotated=Date.now()}
   localStorage.setItem(key,raw);baseline=raw
  }

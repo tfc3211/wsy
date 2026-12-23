@@ -539,28 +539,27 @@
     rightPuff.position.y = -0.04;
     rightArm.add(rightPuff);
     const rightFore = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.05, 0.25, 10), mats.skin);
-    rightFore.position.set(0, -0.16, 0.06);
-    rightFore.rotation.x = -0.52;
+    rightFore.position.y = -0.18;
     rightArm.add(rightFore);
     const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), mats.skin);
-    rightHand.position.set(0, -0.25, 0.16);
+    rightHand.position.y = -0.30;
     rightArm.add(rightHand);
     const rightCuff = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.02, 7, 14), mats.pearl);
-    rightCuff.rotation.x = Math.PI / 2 - 0.52;
-    rightCuff.position.set(0, -0.22, 0.125);
+    rightCuff.rotation.x = Math.PI / 2;
+    rightCuff.position.y = -0.25;
     rightArm.add(rightCuff);
     const rightFurCuff = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.028, 8, 14), mats.fur);
-    rightFurCuff.rotation.x = Math.PI / 2 - 0.52;
-    rightFurCuff.position.set(0, -0.22, 0.125);
+    rightFurCuff.rotation.x = Math.PI / 2;
+    rightFurCuff.position.y = -0.25;
     rightFurCuff.visible = false;
     rightArm.add(rightFurCuff);
-    rightArm.rotation.x = -0.45;
-    rightArm.rotation.z = -0.18;
+    rightArm.rotation.z = -0.25;
     bodyPivot.add(rightArm);
 
-    // Gentle Hand Lantern
+    // Gentle Hand Lantern (hangs vertically from palm when held, cleanly stowed when off)
     const lanternPivot = new THREE.Group();
-    lanternPivot.position.set(0.03, -0.26, 0.20);
+    lanternPivot.position.set(0.0, -0.31, 0.03);
+    lanternPivot.visible = false;
     rightArm.add(lanternPivot);
     const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 12), mats.crownGold);
     handleRing.position.y = -0.04;
@@ -865,12 +864,19 @@
       rodShaftMat.color.setHex(upgraded ? 0x3a92b8 : 0x8f6842);
     }
 
+    let lanternWanted = false;
+    let currentTool = 'lantern';
     function setHeldTool(tool) {
-      lanternPivot.visible = tool === 'lantern';
+      currentTool = tool;
+      lanternPivot.visible = tool === 'lantern' && lanternWanted;
       wateringCan.visible = tool === 'water';
       fishingRod.visible = tool === 'rod';
       pickaxeGroup.visible = tool === 'pickaxe';
       chefSpoon.visible = tool === 'spoon';
+    }
+    function setLanternWanted(on) {
+      lanternWanted = !!on;
+      if (currentTool === 'lantern') lanternPivot.visible = lanternWanted;
     }
 
     let showcaseItem = null;
@@ -1034,8 +1040,13 @@
         rightLeg.rotation.x = -Math.sin(walkCycle) * 0.62 * speedRatio;
         leftArm.rotation.x = -Math.sin(walkCycle) * 0.48 * speedRatio;
         leftArm.rotation.z = 0.25;
-        rightArm.rotation.x = -0.48 + Math.sin(walkCycle) * 0.16 * speedRatio;
-        rightArm.rotation.z = -0.18;
+        if (lanternPivot.visible) {
+          rightArm.rotation.x = -0.52 + Math.sin(walkCycle) * 0.12 * speedRatio;
+          rightArm.rotation.z = -0.16;
+        } else {
+          rightArm.rotation.x = Math.sin(walkCycle) * 0.48 * speedRatio;
+          rightArm.rotation.z = -0.25;
+        }
 
         hairTails[0].rotation.x = 0.16 + Math.abs(Math.sin(walkCycle + 0.6)) * 0.28 * speedRatio;
         hairTails[1].rotation.x = 0.16 + Math.abs(Math.sin(walkCycle + 0.9)) * 0.28 * speedRatio;
@@ -1050,7 +1061,11 @@
         leftLeg.rotation.x *= 0.82;
         rightLeg.rotation.x *= 0.82;
         leftArm.rotation.set(Math.sin(time * 1.8) * 0.05, 0, 0.25);
-        rightArm.rotation.set(-0.45 + Math.sin(time * 2.1) * 0.04, 0, -0.18);
+        if (lanternPivot.visible) {
+          rightArm.rotation.set(-0.56 + Math.sin(time * 2.0) * 0.035, 0, -0.16);
+        } else {
+          rightArm.rotation.set(-Math.sin(time * 1.8) * 0.05, 0, -0.25);
+        }
         headGroup.rotation.z = Math.sin(time * 1.2) * 0.03;
       }
 
@@ -1109,13 +1124,14 @@
       swingZ += (targetSwingZ - swingZ) * Math.min(1, dt * 10);
       swingX += (targetSwingX - swingX) * Math.min(1, dt * 10);
       lanternPivot.rotation.z = swingZ;
-      lanternPivot.rotation.x = 0.45 + swingX;
+      lanternPivot.rotation.x = -rightArm.rotation.x + swingX;
 
       const flicker = 0.95 + 0.05 * Math.sin(time * 9.3);
       const glowFactor = (0.30 + 0.70 * THREE.MathUtils.clamp(oilRatio, 0, 1)) * flicker;
-      handLight.intensity = 1.15 * glowFactor * (isDaytime ? 0.18 : 1.0);
+      const litMult = lanternPivot.visible ? 1.0 : 0.0;
+      handLight.intensity = 1.15 * glowFactor * (isDaytime ? 0.22 : 1.0) * litMult;
       handGlassMat.emissiveIntensity = (0.35 + 0.85 * glowFactor) * (isDaytime ? 0.45 : 1.0);
-      handGlowSprite.material.opacity = (0.15 + 0.38 * glowFactor) * (isDaytime ? 0.22 : 1.0);
+      handGlowSprite.material.opacity = (0.15 + 0.38 * glowFactor) * (isDaytime ? 0.22 : 1.0) * litMult;
     }
 
     return {
@@ -1129,6 +1145,8 @@
       setExpression,
       setConditionExpr,
       setHeldTool,
+      setLanternWanted,
+      isLanternOut: () => lanternPivot.visible,
       triggerAction,
       triggerHoldShowcase,
       setPoseMode,

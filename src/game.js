@@ -159,7 +159,22 @@
     dish_apple_pie:     { name: '蜜糖苹果酥派', icon: '🥧', cat: 'dish', station: 'bake', sell: 50, hunger: 52, mood: 34, energy: 40, buff: 'miner',   buffName: '⛏️巧手匠心(伐木采矿暴击)', useText: '自享强化砍树挖矿 / 夜晚酒馆夜市售 💰75' },
     dish_berry_pancake: { name: '奶香甜莓松饼', icon: '🥞', cat: 'dish', station: 'bake', sell: 64, hunger: 58, mood: 45, energy: 46, buff: 'trade',   buffName: '💖甜蜜人气(售卖收益+20%)', useText: '自享提高贸易售价 / 夜晚酒馆夜市售 💰96' },
     dish_crab_gratin:   { name: '芝士海鲜焗饭', icon: '🍛', cat: 'dish', station: 'bake', sell: 82, hunger: 72, mood: 44, energy: 55, buff: 'harvest', buffName: '🍀海陆双丰(全产出暴击)', useText: '饱腹感极强名菜 / 夜晚酒馆夜市售 💰123' },
-    dish_royal_pie:     { name: '星灯皇家海鲜派',icon:'👑', cat: 'dish', station: 'bake', sell: 128,hunger: 95, mood: 65, energy: 85, buff: 'royal',   buffName: '👑星灯领主(全属性巅峰)', useText: '庄园镇店国宴名菜 / 夜晚酒馆夜市售 💰192' }
+    dish_royal_pie:     { name: '星灯皇家海鲜派',icon:'👑', cat: 'dish', station: 'bake', sell: 128,hunger: 95, mood: 65, energy: 85, buff: 'royal',   buffName: '👑星灯领主(全属性巅峰)', useText: '庄园镇店国宴名菜 / 夜晚酒馆夜市售 💰192' },
+
+    // Web 9.0 Kitchen Lv.2 & Lv.3 Gourmet Dishes
+    dish_pudding:       { name: '焦糖苹果布丁',  icon:'🍮', cat: 'dish', station: 'bake', sell: 72, hunger: 48, mood: 54, energy: 46, buff: 'trade',   buffName: '🍮焦糖甜香(售卖+20%)', useText: '厨房Lv.2解锁甜品，丝滑焦糖裹着蜜苹果香 / 上架外卖柜极受欢迎' },
+    dish_pancake_tower: { name: '枫糖厚松饼塔',  icon:'🥞', cat: 'dish', station: 'bake', sell: 94, hunger: 64, mood: 62, energy: 58, buff: 'speed',   buffName: '🍁轻盈甜风(移速+20%)', useText: '厨房Lv.2解锁三层松饼塔，浇满琥珀森枫糖浆 / ZZJ 与美食家最爱' },
+    dish_pasta:         { name: '灵菇奶油意面',  icon:'🍝', cat: 'dish', station: 'fry',  sell: 98, hunger: 68, mood: 52, energy: 64, buff: 'night',   buffName: '🌙星夜灵感(夜间暴击)', useText: '厨房Lv.2解锁，夜光灵菇配鲜奶白酱与迷迭香拌炒' },
+    dish_millefeuille:  { name: '莓果千层酥',    icon:'🍰', cat: 'dish', station: 'bake', sell: 138,hunger: 74, mood: 78, energy: 68, buff: 'trade',   buffName: '🍓午茶皇冠(全收益大增)', useText: '厨房Lv.3皇家御膳甜点，层层酥皮夹着鲜奶油与晨露甜莓' },
+    dish_seafood_pot:   { name: '法式奶油海鲜锅',icon:'🥘', cat: 'dish', station: 'soup', sell: 152,hunger: 88, mood: 66, energy: 82, buff: 'angler',  buffName: '🦞深海礼赞(稀有鱼UP)', useText: '厨房Lv.3御膳暖锅，樱鲷、溪蟹与晶虾在奶香番茄高汤里翻滚' },
+    dish_wine_fish:     { name: '星光秘汁烤皇鲑',icon:'🍽️', cat: 'dish', station: 'fry',  sell: 168,hunger: 92, mood: 74, energy: 88, buff: 'royal',   buffName: '✨星厨荣耀(全属性提升)', useText: '厨房Lv.3镇殿名菜，星银皇鲑佐雪松脂与迷迭香嫩煎' },
+
+    // Web 9.0 Hidden Signature Dishes (Unlocked via Chef's Lab Creative Cooking!)
+    dish_souffle:       { name: '星海焦糖舒芙蕾',icon:'☁️', cat: 'dish', station: 'bake', sell: 165,hunger: 72, mood: 92, energy: 75, buff: 'royal',   buffName: '☁️云端幸福(全属性巅峰)', useText: '【私房隐藏菜】创意试菜研发成功！入口即化的云朵舒芙蕾' },
+    dish_brandy_crab:   { name: '鎏金奶香焗海蟹',icon:'🦀', cat: 'dish', station: 'bake', sell: 158,hunger: 86, mood: 72, energy: 78, buff: 'trade',   buffName: '🦀金港名馔(高额溢价)', useText: '【私房隐藏菜】创意试菜研发成功！蟹膏奶香浓郁扑鼻' },
+    dish_cheese_tart:   { name: '双莓蜂蜜奶酪塔',icon:'🥧', cat: 'dish', station: 'bake', sell: 146,hunger: 68, mood: 85, energy: 70, buff: 'harvest', buffName: '🍯甜蜜丰收(农牧暴击)', useText: '【私房隐藏菜】创意试菜研发成功！枫糖与甜莓交织的酥塔' },
+    dish_truffle_soup:  { name: '冬夜冰晶灵菇汤',icon:'🍵', cat: 'dish', station: 'soup', sell: 185,hunger: 85, mood: 90, energy: 95, buff: 'royal',   buffName: '❄️冰晶暖髓(御寒+巅峰)', useText: '【私房隐藏菜】暴雪冰晶花与夜光灵菇慢炖的传世珍汤' },
+    dish_mystery:       { name: '扬扬の神秘黑暗料理',icon:'🧪', cat: 'dish', station: 'fry', sell: 12, hunger: 18, mood: 8, energy: 12, buff: 'speed', buffName: '💫迷之勇气温饱', useText: '创意试菜的奇妙副产物……听说拿去喂给 ZZJ 会有意想不到的反应！' }
   };
 
   const STATION_META = {
@@ -183,7 +198,20 @@
     { id: 'dish_apple_pie',     station: 'bake', req: { apple: 1, egg: 1 }, autoFlour: 1,            logicDesc: '麦香面粉加蛋液揉制酥皮，包裹蜜苹果入窑烘烤', tossModels: ['flour', 'egg', 'apple'] },
     { id: 'dish_berry_pancake', station: 'bake', req: { egg: 1, milk: 1, berry: 1 }, autoFlour: 1,   logicDesc: '面粉+鸡蛋+鲜奶调成绵密面糊，烘出松饼缀甜莓', tossModels: ['flour', 'milk', 'egg', 'berry'] },
     { id: 'dish_crab_gratin',   station: 'bake', req: { fish_crab: 1, rice: 1, milk: 1 },            logicDesc: '水田香米铺底，拆入鲜美蟹肉淋奶香白酱石窑焗烤', tossModels: ['rice', 'fish_crab', 'milk'] },
-    { id: 'dish_royal_pie',     station: 'bake', req: { fish_salmon: 1, egg: 1, pumpkin: 1 }, autoFlour: 1, logicDesc: '深海星银皇鲑配金瓜与蛋奶金黄酥皮烘烤国宴大派', tossModels: ['flour', 'fish_salmon', 'pumpkin', 'egg'] }
+    { id: 'dish_royal_pie',     station: 'bake', req: { fish_salmon: 1, egg: 1, pumpkin: 1 }, autoFlour: 1, logicDesc: '深海星银皇鲑配金瓜与蛋奶金黄酥皮烘烤国宴大派', tossModels: ['flour', 'fish_salmon', 'pumpkin', 'egg'] },
+    // Kitchen Lv.2 Recipes
+    { id: 'dish_pudding',       station: 'bake', reqKitchenLv: 2, req: { apple: 1, egg: 1, milk: 1 }, logicDesc: '焦糖挂壁，蛋奶液裹着蜜苹果慢烤成嫩滑布丁', tossModels: ['apple', 'egg', 'milk'] },
+    { id: 'dish_pancake_tower', station: 'bake', reqKitchenLv: 2, req: { maple: 1, egg: 1, milk: 1 }, autoFlour: 1, logicDesc: '打发蛋白烤出蓬松厚松饼，叠成三层淋上琥珀枫糖', tossModels: ['flour', 'egg', 'milk'] },
+    { id: 'dish_pasta',         station: 'fry',  reqKitchenLv: 2, req: { night_shroom: 1, herb: 1, milk: 1 }, autoFlour: 1, logicDesc: '手工面条裹满夜光灵菇奶油白酱与迷迭香', tossModels: ['flour', 'night_shroom', 'herb'] },
+    // Kitchen Lv.3 Recipes
+    { id: 'dish_millefeuille',  station: 'bake', reqKitchenLv: 3, req: { berry: 2, egg: 1, milk: 1 }, autoFlour: 1, logicDesc: '反复折叠起酥烘出金黄千层，夹入鲜奶与甜莓', tossModels: ['flour', 'berry', 'milk'] },
+    { id: 'dish_seafood_pot',   station: 'soup', reqKitchenLv: 3, req: { fish_bream: 1, fish_crab: 1, tomato: 1, milk: 1 }, logicDesc: '双鲜海味配番茄奶汤文火慢咕嘟的法式暖锅', tossModels: ['fish_bream', 'fish_crab', 'tomato'] },
+    { id: 'dish_wine_fish',     station: 'fry',  reqKitchenLv: 3, req: { fish_salmon: 1, herb: 1, resin: 1 }, autoButter: 1, logicDesc: '黄油香煎星银皇鲑，佐松脂果香秘汁收浓', tossModels: ['butter', 'fish_salmon', 'herb'] },
+    // Hidden Signature Recipes (Unlocked by Chef's Lab!)
+    { id: 'dish_souffle',       station: 'bake', hidden: true, req: { egg: 2, milk: 1, maple: 1 }, autoFlour: 1, logicDesc: '私房研发：云朵般蓬松的星海焦糖舒芙蕾', tossModels: ['egg', 'milk', 'flour'] },
+    { id: 'dish_brandy_crab',   station: 'bake', hidden: true, req: { fish_crab: 1, milk: 1, herb: 1 }, autoButter: 1, logicDesc: '私房研发：黄油香草芝士焗海蟹', tossModels: ['fish_crab', 'butter', 'herb'] },
+    { id: 'dish_cheese_tart',   station: 'bake', hidden: true, req: { berry: 1, maple: 1, milk: 1 }, autoFlour: 1, logicDesc: '私房研发：甜莓与枫糖奶酪烤出的酥香甜塔', tossModels: ['flour', 'berry', 'milk'] },
+    { id: 'dish_truffle_soup',  station: 'soup', hidden: true, req: { ice_flower: 1, night_shroom: 1, milk: 1 }, logicDesc: '私房研发：冰晶花与夜光灵菇慢炖的传世浓汤', tossModels: ['ice_flower', 'night_shroom', 'milk'] }
   ];
 
   const OUTFIT_RECIPES = [
@@ -195,12 +223,17 @@
   ];
 
   const SANDBOX_CATALOG = [
-    { kind: 'plot',      icon: '🌱', name: '旱地菜畦',   cost: 20, wood: 1, tag: '扩充家园种植田块' },
-    { kind: 'sprinkler', icon: '💦', name: '自动洒水器', cost: 45, wood: 2, tag: '自动浇水并加速周围农田生长' },
-    { kind: 'lantern',   icon: '🏮', name: '引航星灯',   cost: 25, wood: 1, tag: '照亮夜晚并增加每日灯火津贴' },
-    { kind: 'bench',     icon: '🪑', name: '休憩木长椅', cost: 20, wood: 2, tag: '装点庄园提升海岛声望' },
-    { kind: 'sakura',    icon: '🌸', name: '绯樱景观树', cost: 30, wood: 1, tag: '漫天花瓣雨与夜间吸引萤火虫' },
-    { kind: 'firework',  icon: '🎆', name: '庆典礼花筒', cost: 40, wood: 1, tag: '随时点燃绽放绚丽高空礼花' }
+    { kind: 'plot',        icon: '🌱', name: '旱地菜畦',   cost: 25,  wood: 1, tag: '扩充家园或城堡庭院种植田块' },
+    { kind: 'sprinkler',   icon: '💦', name: '自动洒水器', cost: 65,  wood: 2, tag: '自动浇水并加速周围农田生长' },
+    { kind: 'lantern',     icon: '🏮', name: '引航星灯',   cost: 35,  wood: 1, tag: '照亮夜晚并增加每日灯火津贴' },
+    { kind: 'bench',       icon: '🪑', name: '休憩木长椅', cost: 30,  wood: 2, tag: '装点庭院并可随时坐下歇脚' },
+    { kind: 'sakura',      icon: '🌸', name: '绯樱景观树', cost: 45,  wood: 2, tag: '漫天花瓣雨与夜间吸引萤火虫' },
+    { kind: 'arch',        icon: '🎀', name: '绯樱花架门', cost: 110, wood: 3, bloom: 2, tag: '装点城堡大花园的浪漫花门' },
+    { kind: 'swing',       icon: '🌿', name: '双人海景秋千', cost: 320, wood: 4, bloom: 2, tag: '可独坐，同行时还能与 ZZJ 并肩荡秋千' },
+    { kind: 'heater',      icon: '🔥', name: '温泉地热暖炉', cost: 380, wood: 4, crystal: 2, tag: '周围 7.5m 自动驱寒回暖，暴雪天神器' },
+    { kind: 'turret',      icon: '🏹', name: '星辉防卫箭塔', cost: 460, wood: 5, crystal: 3, tag: '海盗入侵时自动向 15m 内海盗射箭协防' },
+    { kind: 'observatory', icon: '🔭', name: '星象观景台', cost: 680, wood: 6, crystal: 4, pearl: 2, tag: '终极庭院地标 · 每日分红+35金 + 夜间观星祈福' },
+    { kind: 'firework',    icon: '🎆', name: '庆典礼花筒', cost: 55,  wood: 1, tag: '随时点燃绽放绚丽高空礼花' }
   ];
 
   // =========================================================================
@@ -225,7 +258,7 @@
       tpX: -23.5, tpZ: 6.2,
       gateX: -12.2, gateZ: 6.0,
       reqAch: 2,
-      cost: { wood: 5, coins: 70 },
+      cost: { wood: 6, coins: 110 },
       unlockList: '💧清泉水田(种香米/莲藕)、🌸香草花圃(种棉花/迷迭香/郁金香)、🐄牧场奶牛棚(每日产鲜奶)、🎣清泉荷塘钓点(锦鲤/夜晚晶虾)、🌱农艺师青禾商店、🌙夜间夜光灵菇林'
     },
     {
@@ -236,7 +269,7 @@
       tpX: 25.5, tpZ: 32.5,
       gateX: 14.5, gateZ: 27.6,
       reqAch: 5,
-      cost: { wood: 8, crystal: 3, coins: 150 },
+      cost: { wood: 10, crystal: 4, coins: 240 },
       unlockList: '🏛️皇家水族收藏馆(3D展缸游鱼+每日门票分红)、🍻海风夜市小酒馆(18:00后料理1.5倍高价热卖)、🎣古港深海礁石钓点、馆长博雅升级【精工星辉钓竿】'
     },
     {
@@ -247,7 +280,7 @@
       tpX: 26.5, tpZ: -30.5,
       gateX: 7.8, gateZ: -15.6,
       reqAch: 8,
-      cost: { wood: 10, crystal: 6, pearl: 2, coins: 260 },
+      cost: { wood: 14, crystal: 8, pearl: 3, coins: 420 },
       unlockList: '⛏️富集紫晶与珍珠矿场、🗼百年观星大灯塔(修复重燃主灯触发全岛庆典与永久分红+25%)、🌫️远海后续版本航标'
     }
   ];
@@ -465,7 +498,7 @@
       const pending={...state.bag};let cash=state.coins;
       for(const drop of lootDrops)if(drop.type==='coins')cash+=drop.qty;else pending[drop.type]=(pending[drop.type]||0)+drop.qty;
       if(life)life.safeBag(pending);
-      const customList = world.placedSandboxItems.map((p) => ({ kind: p.kind, x: p.x, z: p.z, rotY: p.rotY }));
+      const customList = world.placedSandboxItems.map((p) => ({ kind: p.kind, x: p.x, z: p.z, rotY: p.rotY, damaged: !!p.damaged }));
       IsleSave.put({
         winter:life?.snapshot(),
         day: state.day, clockMinutes: state.clockMinutes,
@@ -508,7 +541,7 @@
       if (d.stats) Object.assign(state.stats, d.stats);
       if (d.bag) state.bag = d.bag;
       if (Array.isArray(d.customList)) {
-        d.customList.forEach((c) => world.placeSandboxObject(c.kind, c.x, c.z, c.rotY));
+        d.customList.forEach((c) => { const e = world.placeSandboxObject(c.kind, c.x, c.z, c.rotY); if (e && c.damaged) world.setSandboxDamaged(e, true); });
       }
     } catch (e) { /* sandbox safe */ }
   }
@@ -534,7 +567,8 @@
   }
   function getHarvestCritChance() {
     const o = princess.getOutfitIndex();
-    let ch = 0.15 + state.level * 0.03;
+    const farmLv = life?.getUpgrade ? life.getUpgrade('farm') : 1;
+    let ch = 0.15 + state.level * 0.03 + (farmLv - 1) * 0.22;
     if (o === 1) ch += 0.30;
     if (o === 4) ch += 0.40;
     if (state.activePetId === 'dog') ch += 0.35;
@@ -545,18 +579,25 @@
     const o = princess.getOutfitIndex();
     let ch = 0.15;
     if (o === 4) ch += 0.35;
+    if (life?.fortune === 'mine') ch += 0.35;
     if (state.activeBuff && ['miner', 'harvest', 'royal'].includes(state.activeBuff.type)) ch += 0.35;
     return ch;
   }
   function hasAnglerPerk() {
     const o = princess.getOutfitIndex();
-    return state.rodUpgraded || o === 3 || o === 4 || state.activePetId === 'cat' || (state.activeBuff && ['angler', 'night', 'royal'].includes(state.activeBuff.type));
+    return state.rodUpgraded || o === 3 || o === 4 || state.activePetId === 'cat' || life?.fortune === 'fish' || life?.weather === '暴雨' || (state.activeBuff && ['angler', 'night', 'royal'].includes(state.activeBuff.type));
   }
   function getSellMultiplier() {
     let m = 1.0;
+    const kLv = life?.getUpgrade ? life.getUpgrade('kitchen') : 1;
+    const cLv = life?.getChefLevel ? life.getChefLevel() : 1;
+    if (kLv === 2) m += 0.15;
+    if (kLv >= 3) m += 0.35;
+    m += Math.max(0, cLv - 1) * 0.02;
     if (princess.getOutfitIndex() === 2) m += 0.20;
     if (princess.getOutfitIndex() === 4) m += 0.25;
     if (state.activePetId === 'cat') m += 0.15;
+    if (life?.fortune === 'cook') m += 0.15;
     if (state.activeBuff && ['trade', 'royal'].includes(state.activeBuff.type)) m += 0.20;
     if (state.lighthouseRestored) m += 0.25;
     return m;
@@ -1126,16 +1167,60 @@
     return { ok, chips };
   }
 
+  let kitchenSeasoning = '';
   function openKitchenModal(defaultTab) {
     if (state.mounted) toggleFoxMount(false);
+    const kLv = life?.getUpgrade ? life.getUpgrade('kitchen') : 1;
+    const cLv = life?.getChefLevel ? life.getChefLevel() : 1;
     const tabs = [
-      { id: 'all',  label: '🍽️ 全部菜谱' },
-      { id: 'fry',  label: '🍳 铁锅煎炒' },
-      { id: 'soup', label: '🍲 铜釜慢炖' },
-      { id: 'bake', label: '🔥 石窑烘焙' },
-      { id: 'prep', label: '🔪 案板备料加工' }
+      { id: 'all',     label: '🍽️ 全部菜谱' },
+      { id: 'fry',     label: '🍳 煎炒' },
+      { id: 'soup',    label: '🍲 慢炖' },
+      { id: 'bake',    label: '🔥 烘焙' },
+      { id: 'lab',     label: '🧪 创意试菜' },
+      { id: 'counter', label: '🍽️ 招牌外卖柜' },
+      { id: 'prep',    label: '🔪 备料' }
     ];
-    openModal('庄园厨房', tabs, defaultTab||'all',(body,tabId)=>{
+    const kNames = ['', '暖木厨房 Lv.1', '星级铜灶 Lv.2', '皇家御膳殿 Lv.3'];
+    openModal(`庄园大厨房 · ${kNames[kLv] || 'Lv.' + kLv} · 厨艺 Lv.${cLv}`, tabs, defaultTab || 'all', (body, tabId) => {
+      // Quick header bar with upgrade shortcut
+      const topBar = document.createElement('div');
+      topBar.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding:7px 11px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,223,160,0.2);font-size:12px;';
+      topBar.innerHTML = `<span>厨艺熟练度 Lv.${cLv} · 厨房 Lv.${kLv}/3（${kLv >= 3 ? '售价+35%·双倍出锅率UP' : kLv === 2 ? '售价+15%·火候区加宽' : '升级厨房可解锁甜品与御膳大餐'}）</span>`;
+      const upBtn = document.createElement('button');
+      upBtn.className = 'tab-pill active';
+      upBtn.style.cssText = 'padding:4px 10px;font-size:12px;';
+      upBtn.textContent = kLv < 3 ? '⬆ 升级厨房与庄园设施' : '🏦 庄园运营总览';
+      upBtn.onclick = () => { if (life?.openEstateHub) life.openEstateHub('upgrade'); };
+      topBar.appendChild(upBtn);
+      body.appendChild(topBar);
+
+      if (tabId === 'lab') {
+        if (life?.renderChefLab) life.renderChefLab(body);
+        return;
+      }
+      if (tabId === 'counter') {
+        if (life?.renderDishCounter) life.renderDishCounter(body);
+        return;
+      }
+      if (tabId !== 'prep') {
+        const sBar = document.createElement('div');
+        sBar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding:8px 10px;border-radius:12px;background:rgba(255,223,160,0.08);border:1px solid rgba(255,223,160,0.22);font-size:12px;';
+        sBar.innerHTML = '<span style="color:#ffdf96;font-weight:700;">点睛秘料（可选·秘制售价+30%、送礼好感+4）：</span>';
+        const spiceOpts = [['', '不加料'], ['herb', '迷迭香'], ['maple', '枫糖'], ['resin', '雪松脂'], ['night_shroom', '夜光灵菇'], ['ice_flower', '冰晶花']];
+        if (kitchenSeasoning && !(state.bag[kitchenSeasoning] > 0)) kitchenSeasoning = '';
+        spiceOpts.forEach(([sid, label]) => {
+          const cnt = sid ? (state.bag[sid] || 0) : 1;
+          const b = document.createElement('button');
+          b.className = 'tab-pill' + (kitchenSeasoning === sid ? ' active' : '');
+          b.style.cssText = 'padding:4px 9px;font-size:11.5px;';
+          b.disabled = sid && cnt < 1;
+          b.textContent = sid ? `${label}(×${cnt})` : label;
+          b.onclick = () => { kitchenSeasoning = sid; openKitchenModal(tabId); };
+          sBar.appendChild(b);
+        });
+        body.appendChild(sBar);
+      }
       const grid = document.createElement('div');
       grid.className = 'card-grid';
 
@@ -1177,7 +1262,9 @@
         return;
       }
 
-      COOK_RECIPES.filter((r) => tabId === 'all' || r.station === tabId).forEach((rec) => {
+      COOK_RECIPES.filter((r) => (tabId === 'all' || r.station === tabId) && (!r.hidden || (life?.hasUnlockedRecipe && life.hasUnlockedRecipe(r.id)))).forEach((rec) => {
+        const reqKLv = rec.reqKitchenLv || 1;
+        const lockedByKitchen = kLv < reqKLv;
         const dish = ITEMS[rec.id];
         const stMeta = STATION_META[rec.station];
         const check = checkRecipeIngredients(rec);
@@ -1205,8 +1292,8 @@
         `;
         const btn = document.createElement('button');
         btn.className = 'card-btn';
-        btn.disabled = !check.ok;
-        btn.textContent=check.ok?'开火 · '+life.duration(rec)+' 秒':'食材不足';
+        btn.disabled = lockedByKitchen || !check.ok;
+        btn.textContent = lockedByKitchen ? `需升级厨房至 Lv.${reqKLv} 解锁` : (check.ok ? '开火 · ' + life.duration(rec) + ' 秒' : '食材不足');
         btn.onclick = () => beginLive3DCooking(rec);
         card.lastElementChild.appendChild(btn);
         grid.appendChild(card);
@@ -1217,8 +1304,14 @@
 
   function beginLive3DCooking(rec) {
     if(state.mode!=='modal'||!checkRecipeIngredients(rec).ok)return;
-    life.reserve(rec);
+    let spiceUsed = '';
+    if (kitchenSeasoning) {
+      const reqNeed = (rec.req && rec.req[kitchenSeasoning]) ? rec.req[kitchenSeasoning] : 0;
+      if ((state.bag[kitchenSeasoning] || 0) >= reqNeed + 1) spiceUsed = kitchenSeasoning;
+    }
+    life.reserve(rec, spiceUsed);
     for (const [k, need] of Object.entries(rec.req || {})) state.bag[k] -= need;
+    if (spiceUsed) state.bag[spiceUsed] -= 1;
     if (rec.autoFlour) {
       if ((state.bag.flour || 0) >= rec.autoFlour) state.bag.flour -= rec.autoFlour;
       else state.bag.wheat -= rec.autoFlour;
@@ -1248,7 +1341,7 @@
     princess.root.rotation.y = state.yaw;
 
     // Widen QTE golden zone if wearing Royal Chef outfit or Sous-Chef 小桃 is hired!
-    const wide = princess.getOutfitIndex() === 2 || isSousChefHired();
+    const wide = princess.getOutfitIndex() === 2 || isSousChefHired() || life?.fortune === 'cook' || (life?.getUpgrade && life.getUpgrade('kitchen') >= 2) || (life?.getChefLevel && life.getChefLevel() >= 3);
     cookLive.zoneMin = wide ? 22 : 30;
     cookLive.zoneMax = wide ? 78 : 70;
     elCookQteZone.style.left = `${cookLive.zoneMin}%`;
@@ -1285,7 +1378,9 @@
     cookLive.phase = 'done';
 
     const isPerfect=cookLive.perfect;
-    const qty = isPerfect ? 2 : 1;
+    const kLvNow = life?.getUpgrade ? life.getUpgrade('kitchen') : 1;
+    const bonusBatch = kLvNow >= 3 && Math.random() < 0.35 ? 1 : 0;
+    const qty = (isPerfect ? 2 : 1) + bonusBatch;
     const dishId = cookLive.rec.id;
     const dish = ITEMS[dishId];
 
@@ -1310,7 +1405,7 @@
     princess.triggerHoldShowcase(MODELS.createDish3D(dishId, 1.32), 1.5);
     spawnFloatingText(state.px, state.py + 1.9, state.pz, `${isPerfect ? '⭐三星臻品 ' : ''}${dish.icon}${dish.name} ×${qty}!`, isPerfect);
 
-    life.cooked(isPerfect);addXp(isPerfect?36:22);
+    life.cooked(isPerfect, dishId, qty);addXp(isPerfect?36:22);
     setTimeout(() => {
       cookLive.active = false;
       if (state.mode === 'cooking_3d') state.mode = 'play';
@@ -1471,10 +1566,12 @@
           btn.textContent = count > 0 ? `🍻 上桌招待食客 (+💰${price})` : '去庄园厨房烹饪此菜';
           btn.onclick = () => {
             state.bag[did]--;
-            state.coins += price;
+            const spiced = life?.consumeSeasoned && life.consumeSeasoned(did);
+            const finalPay = spiced ? Math.round(price * 1.3) : price;
+            state.coins += finalPay;
             if (night) state.stats.tavernSold += 1;
             AUDIO.playCoin();
-            spawnFloatingText(state.px, state.py + 1.8, state.pz, `🍻 食客好评 +💰${price}!`, night);
+            spawnFloatingText(state.px, state.py + 1.8, state.pz, `🍻 ${spiced ? '★秘制赞不绝口 ' : '食客好评 '}+💰${finalPay}!`, night || spiced);
             addXp(night ? 24 : 12);
             openNightTavernModal();
           };
@@ -1973,6 +2070,11 @@
     else if (k === 'firework') m = MODELS.createFireworkTube3D(0.95);
     else if (k === 'plot') m = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.2, 1.75), new THREE.MeshBasicMaterial({ color: 0x7ef2a8, transparent: true, opacity: 0.55 }));
     else if (k === 'lantern') m = MODELS.createSkyLantern3D(1.1);
+    else if (k === 'heater') m = MODELS.createHeater3D(0.95);
+    else if (k === 'swing') m = MODELS.createSwing3D(0.95);
+    else if (k === 'turret') m = MODELS.createTurret3D(0.95);
+    else if (k === 'observatory') m = MODELS.createObservatory3D(0.95);
+    else if (k === 'arch') m = MODELS.createArch3D(0.95);
     else m = MODELS.createTulip3D(1.8);
     cursorPreviewSlot.add(m);
   }
@@ -1992,18 +2094,32 @@
     elBuildDock.classList.remove('hidden');
   }
 
+  function canAffordSandbox(b) {
+    return state.coins >= (b.cost || 0)
+      && (state.bag.wood || 0) >= (b.wood || 0)
+      && (state.bag.crystal || 0) >= (b.crystal || 0)
+      && (state.bag.pearl || 0) >= (b.pearl || 0)
+      && (state.bag.bloom || 0) >= (b.bloom || 0);
+  }
+  function sandboxCostLabel(b) {
+    const parts = [`💰${b.cost}`, `🪵${b.wood}`];
+    if (b.crystal) parts.push(`💎${b.crystal}`);
+    if (b.pearl) parts.push(`🦪${b.pearl}`);
+    if (b.bloom) parts.push(`🌸${b.bloom}`);
+    return parts.join(' ');
+  }
   function renderBuildCards() {
     elBuildCards.innerHTML = '';
     SANDBOX_CATALOG.forEach((b, idx) => {
       const sel = state.buildSelected === b.kind;
-      const can = state.coins >= b.cost && (state.bag.wood || 0) >= (b.wood || 0);
+      const can = canAffordSandbox(b);
       const card = document.createElement('div');
       card.className = 'dock-card' + (sel ? ' active-wear' : '') + (!can ? ' disabled' : '');
       card.innerHTML = `
-        <div class="dc-key">${idx + 1}</div>
+        <div class="dc-key">${idx < 9 ? idx + 1 : ''}</div>
         <div class="dc-icon">${b.icon}</div>
         <div class="dc-title">${b.name}</div>
-        <div class="dc-sub">💰${b.cost} 🪵${b.wood}</div>
+        <div class="dc-sub">${sandboxCostLabel(b)}</div>
         <div class="dc-buff">${b.tag}</div>
       `;
       card.onclick = () => { state.buildSelected = b.kind; refreshBuildPreviewMesh(); renderBuildCards(); };
@@ -2015,16 +2131,19 @@
     if (state.mode !== 'building') return;
     const itemDef = SANDBOX_CATALOG.find((x) => x.kind === state.buildSelected);
     if (!itemDef) return;
-    if(Math.abs(state.cursorX)>43||Math.abs(state.cursorZ)>49||Math.hypot(state.px-state.cursorX,state.pz-state.cursorZ)>18)return showToast('请在家园附近建造');
+    if(Math.abs(state.cursorX)>47||Math.abs(state.cursorZ)>52||Math.hypot(state.px-state.cursorX,state.pz-state.cursorZ)>24)return showToast('请在主岛已解锁区域内建造');
     if(world.placedSandboxItems.some(o=>Math.hypot(o.x-state.cursorX,o.z-state.cursorZ)<1.25)||world.farmPlots.some(o=>Math.hypot(o.x-state.cursorX,o.z-state.cursorZ)<1.7))return showToast('这里太挤了');
     const wy = world.getWalkHeight(state.cursorX, state.cursorZ);
-    if (wy < 0.35) { showToast('🌊 请放置在已解锁的陆地草坪上'); return; }
-    if (state.coins < itemDef.cost || (state.bag.wood || 0) < itemDef.wood) {
-      showToast(`需 💰${itemDef.cost} 与 🪵暖木×${itemDef.wood}`);
+    if (wy < 0.35) { showToast('🌊 请放置在已解锁的陆地草坪或城堡庭院上'); return; }
+    if (!canAffordSandbox(itemDef)) {
+      showToast(`建材不足，需要：${sandboxCostLabel(itemDef)}`);
       return;
     }
     state.coins -= itemDef.cost;
     state.bag.wood -= itemDef.wood;
+    if (itemDef.crystal) state.bag.crystal -= itemDef.crystal;
+    if (itemDef.pearl) state.bag.pearl -= itemDef.pearl;
+    if (itemDef.bloom) state.bag.bloom -= itemDef.bloom;
     world.placeSandboxObject(itemDef.kind, state.cursorX, state.cursorZ, state.buildRotY);
     state.stats.built += 1;
     updateLitCount();
@@ -2201,7 +2320,8 @@
       const bonus = state.activePetId === 'dog' && Math.random() < 0.45 ? 1 : 0;
       princess.triggerAction('cheer', 0.75);
       AUDIO.playCatchFirefly();
-      spawnLootDrops(coop.x, coop.y + 0.5, coop.z, 'egg', 2 + bonus, bonus > 0);
+      const cLv = life?.getUpgrade ? life.getUpgrade('coop') : 1;
+      spawnLootDrops(coop.x, coop.y + 0.5, coop.z, 'egg', cLv * 2 + bonus, bonus > 0 || cLv > 1);
       addXp(18);
     } else if (coop.fed) {
       showToast('已投喂，约 '+Math.ceil(coop.timer)+' 秒后收取鸡蛋');
@@ -2223,7 +2343,8 @@
       const bonus = state.activePetId === 'dog' && Math.random() < 0.45 ? 1 : 0;
       princess.triggerAction('cheer', 0.75);
       AUDIO.playCatchFirefly();
-      spawnLootDrops(barn.x, barn.y + 0.6, barn.z, 'milk', 2 + bonus, bonus > 0);
+      const bLv = life?.getUpgrade ? life.getUpgrade('barn') : 1;
+      spawnLootDrops(barn.x, barn.y + 0.6, barn.z, 'milk', bLv * 2 + bonus, bonus > 0 || bLv > 1);
       addXp(22);
     } else if (barn.fed) {
       showToast('已投喂，约 '+Math.ceil(barn.timer)+' 秒后收取鲜奶');
@@ -2291,7 +2412,12 @@
     keys.clear();
     fishState.spot = spot;
     fishState.phase = 'waiting';
-    const fastMult = hasAnglerPerk() ? 0.45 : 0.82;
+    fishState.usedBait = false;
+    if ((state.bag.bait || 0) > 0) {
+      state.bag.bait -= 1;
+      fishState.usedBait = true;
+    }
+    const fastMult = (hasAnglerPerk() || fishState.usedBait) ? 0.42 : 0.82;
     fishState.timer = (1.3 + Math.random() * 1.1) * fastMult;
     fishState.bobX = spot.waterX; fishState.bobZ = spot.waterZ;
 
@@ -2316,7 +2442,7 @@
     if (fishState.phase === 'bite') {
       state.stats.fished += 1;
       const night = isNightTime();
-      const roll = Math.random() + (hasAnglerPerk() ? 0.18 : 0);
+      const roll = Math.random() + (hasAnglerPerk() ? 0.16 : 0) + (fishState.usedBait ? 0.25 : 0) + (life?.weather === '暴雨' ? 0.22 : 0);
       const spId = fishState.spot.id;
 
       let caughtId = 'fish_bream';
@@ -2356,10 +2482,12 @@
     if ((state.bag[itemId] || 0) <= 0) return;
     const it = ITEMS[itemId];
     if(state.mounted)toggleFoxMount(false);state.bag[itemId]--;
-    state.hunger = Math.min(100, state.hunger + (it.hunger || 15));
-    state.mood = Math.min(100, state.mood + (it.mood || 12));
-    state.energy = Math.min(100, state.energy + (it.energy || 15));
-    if (it.buff) state.activeBuff = { type: it.buff, name: it.buffName, timer: 140 };
+    const spiced = it.cat === 'dish' && life?.consumeSeasoned && life.consumeSeasoned(itemId);
+    const mult = spiced ? 1.25 : 1.0;
+    state.hunger = Math.min(100, state.hunger + Math.round((it.hunger || 15) * mult));
+    state.mood = Math.min(100, state.mood + Math.round((it.mood || 12) * mult));
+    state.energy = Math.min(100, state.energy + Math.round((it.energy || 15) * mult));
+    if (it.buff) state.activeBuff = { type: it.buff, name: (spiced ? '★秘制 ' : '') + it.buffName, timer: spiced ? 240 : 180 };
 
     closeAllDocks();
     state.mode = 'play';
@@ -2378,9 +2506,14 @@
   const elSleepSummary = document.getElementById('sleep-summary-box');
 
   function sleepInRoyalBed() {
-    if(life.watch.fighting)return showToast('南岸的警钟还在响');
+    if (life && life.openSleepMenu) { life.openSleepMenu(); return; }
+    executeFullSleep(8 * 60 + 30);
+  }
+
+  function executeFullSleep(wakeMinutes) {
+    if(life.watch.fighting)return showToast('海防警报还在响');
     if (state.mode !== 'play') return;
-    if(getHour()>=6 && getHour()<19)return showToast('晚上七点后再上床吧');closeAllDocks();
+    closeAllDocks();
     if (state.mounted) toggleFoxMount(false);
     state.mode = 'sleeping_anim';
     keys.clear();
@@ -2389,14 +2522,19 @@
     princess.root.rotation.y = 0;
     princess.setPoseMode('sleeping');
 
-    const lanternBonus = 20 + state.litCount * 6;
+    const lanternBonus = 15 + state.litCount * 5;
     const aqDiv = getDailyAquariumDividend();
     const lhBonus = state.lighthouseRestored ? 50 : 0;
-    const totalIncome = lanternBonus + aqDiv + lhBonus;
+    const vaultDiv = life?.watch?.vaultInterest ? life.watch.vaultInterest() : 0;
+    const obsCount = (world.observatories || []).filter((o) => o.active).length;
+    const obsBonus = obsCount * 35;
+    const totalIncome = lanternBonus + aqDiv + lhBonus + vaultDiv + obsBonus;
 
     elSleepSummary.innerHTML = `
       🏮 星灯引航津贴 (${state.litCount}盏点亮)：<strong>+💰${lanternBonus}</strong><br/>
       🏛️ 皇家水族馆门票分红 (${state.aquariumFish.length}种馆藏)：<strong>+💰${aqDiv}</strong><br/>
+      ${vaultDiv ? `🏦 皇家金库每日利息：<strong>+💰${vaultDiv}</strong><br/>` : ''}
+      ${obsBonus ? `🔭 星象观景台津贴 (${obsCount}座)：<strong>+💰${obsBonus}</strong><br/>` : ''}
       ${lhBonus ? `🗼 百年观星灯塔繁荣津贴：<strong>+💰${lhBonus}</strong><br/>` : ''}
       🌾 浇过水的作物成熟了，牧场和矿木也已恢复。
     `;
@@ -2406,8 +2544,9 @@
     requestAnimationFrame(() => elSleepCurtain.classList.add('active'));
 
     setTimeout(() => {
-      if(getHour()>=19)state.day++;life.sleep();
-      state.clockMinutes = 8 * 60 + 30;
+      if (getHour() >= 6) state.day++;
+      life.sleep();
+      state.clockMinutes = typeof wakeMinutes === 'number' ? wakeMinutes : (8 * 60 + 30);
       state.energy = 100; state.mood = 100; state.oil = 1.0;
       state.coins += totalIncome;
 
@@ -2430,7 +2569,7 @@
       setTimeout(() => {
         elSleepCurtain.classList.add('hidden');
         state.mode = 'play';
-        showToast(`☀️ 第 ${state.day} 天清晨！昨日海岛经营结算进账 +💰${totalIncome}`);
+        showToast(state.clockMinutes < 360 ? `🌅 第 ${state.day} 天 05:20 · ZZJ 在晨曦栈桥等你一起看日出！(昨日进账 +💰${totalIncome})` : `☀️ 第 ${state.day} 天清晨！昨日海岛经营结算进账 +💰${totalIncome}`); if (state.clockMinutes < 360) triggerQuestGuide({ x: 18.6, z: 15.2, name: '晨曦栈桥 · 与 ZZJ 看日出' });
       }, 550);
     }, 2200);
   }
@@ -2451,6 +2590,7 @@
     if(['wood','ore','fish_spot'].includes(t.type))state.energy-=3;
     if (t.type === 'region_gate') openRegionMapModal();
     else if (t.type === 'kitchen_station') openKitchenModal(t.obj.station);
+    else if (t.type === 'kitchen_counter') openKitchenModal('counter');
     else if (t.type === 'loom' || t.type === 'wardrobe') openTailorDock();
     else if (t.type === 'bed') sleepInRoyalBed();
     else if (t.type === 'coop') interactChickenCoop();
@@ -2498,7 +2638,7 @@
       spawnFloatingText(pet.x, world.getWalkHeight(pet.x, pet.z) + 1.1, pet.z, `${pet.icon} 亲密互动 +15心情!`, true);
     } else if (t.type === 'lantern') {
       const lan = t.obj;
-      const cost = lan.lit ? 0.06 : 0.11;
+      const cost = life?.weather === '极光' ? 0 : (lan.lit ? 0.06 : 0.11);
       if (state.oil < cost) {
         if (state.flasks > 0) { state.flasks--; state.oil = Math.min(1, state.oil + 0.55); }
         else if (state.fireflies > 0) { const n = Math.min(3, state.fireflies); state.fireflies -= n; state.oil = Math.min(1, state.oil + n * 0.15); }
@@ -2688,6 +2828,7 @@
   }
 
   document.getElementById('cook-qte-btn').onclick = finishLive3DCooking;
+  elPrompt.onclick = () => { if (state.mode === 'play' && state.interactTarget) triggerInteract(); };
   document.getElementById('seed-dock-close').onclick = () => { closeAllDocks(); state.mode = 'play'; };
   document.getElementById('tailor-dock-close').onclick = () => { closeAllDocks(); state.mode = 'play'; };
   document.getElementById('build-dock-close').onclick = () => { closeAllDocks(); state.mode = 'play'; };
@@ -2715,7 +2856,7 @@
       if (code === 'KeyE') { confirmPlaceSandboxItem(); return; }
       if (code === 'KeyR') { state.buildRotY += Math.PI * 0.25; buildCursor.rotation.y = state.buildRotY; return; }
       if (code === 'KeyX' || code === 'Delete' || code === 'Backspace') { deleteNearestSandboxItem(); return; }
-      const bMatch = code.match(/^Digit([1-6])$/);
+      const bMatch = code.match(/^Digit([1-9])$/);
       if (bMatch) {
         const idx = parseInt(bMatch[1], 10) - 1;
         if (elBuildCards.children[idx]) elBuildCards.children[idx].click();
@@ -2849,15 +2990,27 @@
   elJoy.addEventListener('touchend', resetJoy);
   elJoy.addEventListener('touchcancel', resetJoy);
 
-  let camTouchId = null, lastTouchX = 0, lastTouchY = 0;
+  let camTouchId = null, lastTouchX = 0, lastTouchY = 0, pinchDist = 0;
   canvas.addEventListener('touchstart', (e) => {
     if (state.mode === 'cooking_3d') { finishLive3DCooking(); return; }
     if (state.mode === 'fishing') { reelFishing(); return; }
+    if (e.touches.length === 2) {
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      return;
+    }
     const t = e.changedTouches[0];
     if (state.mode === 'building') { updateBuildCursorFromMouse(t.clientX, t.clientY); confirmPlaceSandboxItem(); return; }
-    camTouchId = t.identifier; lastTouchX = t.clientX; lastTouchY = t.clientY;
+    if (camTouchId === null) {
+      camTouchId = t.identifier; lastTouchX = t.clientX; lastTouchY = t.clientY;
+    }
   }, { passive: true });
   canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchDist > 0) {
+      const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      state.camDist = THREE.MathUtils.clamp(state.camDist - (nd - pinchDist) * 0.025, 4.2, 28.0);
+      pinchDist = nd;
+      return;
+    }
     for (let i = 0; i < e.changedTouches.length; i++) {
       const t = e.changedTouches[i];
       if (t.identifier === camTouchId) {
@@ -2867,7 +3020,14 @@
       }
     }
   }, { passive: true });
-  canvas.addEventListener('touchend', () => { camTouchId = null; }, { passive: true });
+  const endCamTouch = (e) => {
+    if (e.touches.length < 2) pinchDist = 0;
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === camTouchId) camTouchId = null;
+    }
+  };
+  canvas.addEventListener('touchend', endCamTouch, { passive: true });
+  canvas.addEventListener('touchcancel', endCamTouch, { passive: true });
 
   function startGame() {
     AUDIO.init();
@@ -2917,12 +3077,12 @@
     elXpText.textContent = `${state.xp}/${state.xpNext}`;
 
     if (state.activeBuff) {
-      elBuffPill.textContent = `${state.activeBuff.name} · ${Math.ceil(state.activeBuff.timer)}s`;
+      elBuffPill.textContent = `${state.activeBuff.name} · ${state.activeBuff.timer >= 90 ? Math.ceil(state.activeBuff.timer / 60) + '分' : Math.ceil(state.activeBuff.timer) + '秒'}`;
       elBuffPill.classList.remove('hidden');
     } else elBuffPill.classList.add('hidden');
 
     const wrapped = ((Math.floor(state.clockMinutes) % 1440) + 1440) % 1440;
-    const h24 = Math.floor(wrapped / 60), m = wrapped % 60;
+    const stepped = Math.floor(wrapped / 10) * 10, h24 = Math.floor(stepped / 60), m = stepped % 60;
     elDayBadge.textContent = `第${state.day}天`;
     elClock.textContent = `${h24 < 10 ? '0' + h24 : h24}:${m < 10 ? '0' + m : m}`;
     if (h24 >= 6 && h24 < 17) {
@@ -2941,24 +3101,63 @@
     elSlotCoin.textContent = state.coins;
   }
 
-  function tryMovePlayer(nx, nz) {
-    let x=nx,z=nz;
-    for (const c of world.colliders) {
-      if (c.box) {
-        const pad = 0.34;
-        if (x > c.minX - pad && x < c.maxX + pad && z > c.minZ - pad && z < c.maxZ + pad) {
-          const dl = Math.abs(x - (c.minX - pad)), dr = Math.abs((c.maxX + pad) - x);
-          const db = Math.abs(z - (c.minZ - pad)), dt = Math.abs((c.maxZ + pad) - z);
-          const m = Math.min(dl, dr, db, dt);
-          if (m === dl) x = c.minX - pad; else if (m === dr) x = c.maxX + pad; else if (m === db) z = c.minZ - pad; else z = c.maxZ + pad;
+  function resolveStaticColliders(x, z, pad = 0.36) {
+    for (let iter = 0; iter < 3; iter++) {
+      let moved = false;
+      for (const c of world.colliders) {
+        if (c.region && !state.regions[c.region]) continue;
+        if (c.box) {
+          if (x > c.minX - pad && x < c.maxX + pad && z > c.minZ - pad && z < c.maxZ + pad) {
+            const dl = Math.abs(x - (c.minX - pad)), dr = Math.abs((c.maxX + pad) - x);
+            const db = Math.abs(z - (c.minZ - pad)), dt = Math.abs((c.maxZ + pad) - z);
+            const m = Math.min(dl, dr, db, dt);
+            if (m === dl) x = c.minX - pad; else if (m === dr) x = c.maxX + pad; else if (m === db) z = c.minZ - pad; else z = c.maxZ + pad;
+            moved = true;
+          }
+        } else {
+          const dx = x - c.x, dz = z - c.z, dist = Math.hypot(dx, dz), minDist = c.r + pad;
+          if (dist < minDist) {
+            const nx = dist > 0.0001 ? dx / dist : 1, nz = dist > 0.0001 ? dz / dist : 0;
+            x = c.x + nx * minDist; z = c.z + nz * minDist;
+            moved = true;
+          }
         }
-      } else {
-        const dx = x - c.x, dz = z - c.z, dist = Math.hypot(dx, dz), minDist = c.r + 0.36;
-        if (dist < minDist && dist > 0.0001) { x = c.x + (dx / dist) * minDist; z = c.z + (dz / dist) * minDist; }
       }
+      if (!moved) break;
+    }
+    return [x, z];
+  }
+
+  function tryMovePlayer(nx, nz) {
+    const stepDist = Math.hypot(nx - state.px, nz - state.pz);
+    const subSteps = Math.max(1, Math.min(6, Math.ceil(stepDist / 0.20)));
+    let x = state.px, z = state.pz;
+    const dxStep = (nx - state.px) / subSteps, dzStep = (nz - state.pz) / subSteps;
+    const solidExtras = (typeof life !== 'undefined' && life?.getSolidActors) ? life.getSolidActors() : [];
+    for (let sIdx = 0; sIdx < subSteps; sIdx++) {
+      x += dxStep; z += dzStep;
+      [x, z] = resolveStaticColliders(x, z, 0.36);
+      // Solid volume collision against visible NPCs, servants, guests & combat units
+      const actors = [villagers, servants, solidExtras];
+      for (const list of actors) {
+        if (!list) continue;
+        for (const a of list) {
+          if (!a || !a.group || !a.group.visible) continue;
+          if (a.hug > 0) continue;
+          if (Math.abs((a.y ?? state.py) - state.py) > 1.55) continue;
+          const adx = x - a.x, adz = z - a.z, ad = Math.hypot(adx, adz);
+          const minD = a.role === 'chief' ? 0.84 : 0.68;
+          if (ad < minD && ad > 0.0001) {
+            const push = minD - ad;
+            x += (adx / ad) * push;
+            z += (adz / ad) * push;
+          }
+        }
+      }
+      [x, z] = resolveStaticColliders(x, z, 0.36);
     }
     const h = world.getWalkHeight(x, z);
-    if (h < 0.38) return life.watch.swim(x,z);
+    if (h < 0.38) return life.watch.swim(x, z);
     state.px = x; state.pz = z; state.py = Math.max(0.15, h);
     return true;
   }
@@ -3230,7 +3429,7 @@
 
     // Clock Progression
     if (['play','building','fishing','cooking_3d','preparing'].includes(state.mode)) {
-      state.clockMinutes+=dt*1.65;
+      state.clockMinutes+=dt*0.68;
       if (state.clockMinutes >= 1440) {
         state.clockMinutes -= 1440;
         state.day += 1;
@@ -3297,8 +3496,10 @@
     }
 
     // Farm Growth (35% faster in Sunny Daytime!)
-    const sunMult = isDaytime ? 1.35 : 0.9;
+    const farmLv = life?.getUpgrade ? life.getUpgrade('farm') : 1;
+    const sunMult = (isDaytime ? 1.35 : 0.95) * (farmLv === 3 ? 1.75 : farmLv === 2 ? 1.35 : 1.0);
     for (const pl of world.farmPlots) {
+      if (pl.active && pl.cropType && !pl.watered && farmLv >= 2) { pl.watered = true; world.refreshPlotVisual(pl); }
       if (pl.active && pl.cropType && pl.watered && pl.stage < 3) {
         pl.growTimer += dt * sunMult;
         if (pl.growTimer >= 7.2) {
@@ -3413,10 +3614,20 @@
     princess.root.rotation.y = state.yaw;
     princess.update(dt, time, state.speed, state.turnRate, state.oil, isDaytime);
     life.pose(dt,time);
-    // Manor Cutaway
+    // Manor Cutaway & Automatic Castle Double Doors
     state.insideCastle=life.inside();
     state.cutawayBlend += ((state.insideCastle ? 1.0 : 0.0) - state.cutawayBlend) * Math.min(1, dt * 7.5);
     world.castleCutawayMats.forEach((m) => { m.opacity = THREE.MathUtils.lerp(1.0, 0.08, state.cutawayBlend); m.depthWrite = state.cutawayBlend < 0.15; });
+    if (world.castleRoofProps) world.castleRoofProps.forEach((o) => { o.visible = state.cutawayBlend < 0.45; });
+    if (world.castleDoors && world.castleDoors.leftPivot) {
+      const zz = villagers.find((v) => v.id === 'zzj');
+      const dPlayer = Math.hypot(state.px, state.pz + 36.3);
+      const dZzj = zz && zz.group.visible ? Math.hypot(zz.x, zz.z + 36.3) : 99;
+      const targetOpen = (dPlayer < 4.3 || dZzj < 3.6) ? 1.0 : 0.0;
+      world.castleDoors.open += (targetOpen - world.castleDoors.open) * Math.min(1, Math.max(dt, 0.016) * 6.5);
+      world.castleDoors.leftPivot.rotation.y = -world.castleDoors.open * 1.38;
+      world.castleDoors.rightPivot.rotation.y = world.castleDoors.open * 1.38;
+    }
 
     // Pets Update (Active companion follows player; others play at Pet Pavilion!)
     pets.forEach((p) => {
@@ -3524,6 +3735,7 @@
         const st = world.castleStations[k];
         check(Math.hypot(st.x - state.px, st.z - state.pz), 'kitchen_station', st, `[E] 🍳 打开${st.label}（四灶料理厨房）`);
       });
+      check(Math.hypot(-3.4 - state.px, -38.6 - state.pz), 'kitchen_counter', null, '[E] 🍽️ 招牌私房外卖柜（上架自动售卖）');
       check(Math.hypot(world.castleStations.loom.x - state.px, world.castleStations.loom.z - state.pz), 'loom', null, '[E] 👗 皇家织坊·织衣与换装');
       check(Math.hypot(world.castleStations.wardrobe.x - state.px, world.castleStations.wardrobe.z - state.pz), 'wardrobe', null, '[E] 👗 衣橱·换装');
       check(Math.hypot(world.castleStations.bed.x - state.px, world.castleStations.bed.z - state.pz), 'bed', null, '[E] 🛏️ 就寝休息（结算今日经营分红）');
@@ -3661,7 +3873,7 @@
     updateHud();life.hud();
   }
 
-  life=window.winterLife({state,world,scene,camera,renderer,princess,villagers,servants,spawnFloatingText,addCamShake,evaluateAchievements,pets,keys,ITEMS,COOK_RECIPES,STORY_CHAPTERS,AUDIO,MODELS,hemiLight,sunLight,ambientLight,fillLight,cookLive,elCookQteHud,elCookNeedle,elCookQteZone,elBtnClaimChapter,openModal,closeModal,openKitchenModal,openRegionMapModal,openBackpackModal,openHandbookModal,openTailorDock,openBuildDock,openPetShopModal,service,deliverVillagerOrder,eatItemIn3D,triggerQuestGuide,toggleFoxMount,triggerJump,triggerPetalDash,addItem,addXp,getHour,isNightTime,saveProgress,updateLitCount,showToast,spawnBurst,spawnShockwave,launchFirework,spawnSkyLantern});
+  life=window.winterLife({state,world,scene,camera,renderer,princess,villagers,servants,spawnFloatingText,addCamShake,evaluateAchievements,pets,keys,ITEMS,COOK_RECIPES,STORY_CHAPTERS,AUDIO,MODELS,hemiLight,sunLight,ambientLight,fillLight,cookLive,elCookQteHud,elCookNeedle,elCookQteZone,elBtnClaimChapter,openModal,closeModal,openKitchenModal,openRegionMapModal,openBackpackModal,openHandbookModal,openTailorDock,openBuildDock,openPetShopModal,service,deliverVillagerOrder,eatItemIn3D,triggerQuestGuide,toggleFoxMount,triggerJump,triggerPetalDash,addItem,addXp,getHour,isNightTime,saveProgress,updateLitCount,showToast,spawnBurst,spawnShockwave,launchFirework,spawnSkyLantern,executeFullSleep});
   window.__GAME_STATE__=state;
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;

@@ -1,22 +1,33 @@
 window.IsleWatch=function(ctx,h){
  'use strict'
- const {state:s,world:w,scene,camera,princess:p,villagers,servants,keys,AUDIO:A,addCamShake:shake,spawnFloatingText:float,evaluateAchievements}=ctx
+ const {state:s,world:w,scene,camera,princess:p,villagers,servants,keys,AUDIO:A,addCamShake:shake,spawnFloatingText:float,evaluateAchievements,MODELS:M}=ctx
  const {L,btn,el,speak,panel,modal,close,save,xp,add,toast,inside,here,travel,rise,ride,burst,ring,town}=h
  const {min,max,ceil,abs,hypot,sin,cos,PI,atan2,random}=Math,G=IsleGear
- const D=L.watch=Object.assign({crew:{},hp:100,day:s.day,wait:250+random()*130,wins:0,drills:0,hunger:0,ill:0,forge:0},L.watch)
+ const D=L.watch=Object.assign({crew:{},hp:100,day:s.day,wait:440+random()*240,wins:0,drills:0,hunger:0,ill:0,coldTick:0,drownTick:0,forge:0,vaultLv:1},L.watch)
+ if(!D.vaultLv||D.vaultLv<1)D.vaultLv=1
  const me={get x(){return s.px},get z(){return s.pz},get y(){return s.py},get hp(){return D.hp},max:100}
  const dist=(a,b=me)=>hypot(a.x-b.x,a.z-b.z),angle=(a,b)=>atan2(b.x-a.x,b.z-a.z)
  const nearest=(arr,a=me,r=Infinity)=>{let best;for(const b of arr){const d=dist(a,b);if(d<r){best=b;r=d}}return best}
- const coast={x:-1,z:37},boat={x:-1,z:47},party=[],guards=[],enemies=[],shots=[],pool=[]
+ const coast={x:-1,z:37},boat={x:-1,z:47},vault=w.vaultPos||{x:6.0,z:-32.2}
+ const raidPath=[{x:-0.8,z:30},{x:0.5,z:12},{x:0.5,z:-6},{x:2.6,z:-21},vault]
+ const party=[],guards=[],enemies=[],shots=[],bombs=[],pool={}
  const hammer=G.hammer(p.rig.rightArm),arc=G.arc(scene),boatMesh=G.ship(scene),chest=G.chest(scene)
+ let vaultMesh=null
+ function rebuildVaultMesh(){
+  if(vaultMesh)vaultMesh.removeFromParent()
+  vaultMesh=M.createVault3D(D.vaultLv)
+  vaultMesh.position.set(vault.x,w.getWalkHeight(vault.x,vault.z),vault.z)
+  scene.add(vaultMesh)
+ }
+ rebuildVaultMesh()
  const body=document.body,caption=el(body,'div','','caption6'),banner=el(body,'div','','watch6')
  const status=el(banner,'span',''),ok=btn(banner,'上岸 U',shoreUp),direction=el(banner,'i','➤'),leave=btn(banner,'结束演练',()=>finish('practice')),pulse=btn(banner,'震地',()=>attack(true))
  const heart=el(document.getElementById('vitals'),'div','','heart6'),fill=el(heart,'i','')
  caption.hidden=banner.hidden=heart.hidden=true
  let raid=null,warn=0,hero=null,shield=0,captionTime=0,wet=false,air=16,shore=null,foam=0,skill=0,combo=0,chain=0,swing=null,hurt=0,grace=0
- function voice(v,line,mode){
-  caption.replaceChildren();el(caption,'small',v.id==='zzj'?'ZZJ':v.name.split('·').at(-1).trim());el(caption,'span',line)
-  caption.hidden=false;captionTime=2.24;speak(v,line,mode)
+ function voice(v,line,mode,speakerOverride){
+  caption.replaceChildren();el(caption,'small',speakerOverride||(v.id==='zzj'?'ZZJ':v.name.split('·').at(-1).trim()));el(caption,'span',line)
+  caption.hidden=false;captionTime=3.4;if(v)speak(v,line,mode)
  }
  function figure(role,i,coat,hat,style='cap'){
   const g=ISLE_PRINCESS.buildChibiPerson(coat,hat,0x352839,style)
@@ -28,10 +39,45 @@ window.IsleWatch=function(ctx,h){
   ['miner','矿木工','铁柱 山竹 岩松',46,50,0x965b46,'采集暖木和紫晶'],
   ['lighter','巡灯人','阿星 纪月 满舟',38,44,0x475589,'傍晚添油，夜里捕萤'],
   ['chef','侍者','小桃 橙心 冬梨',48,40,0xb75754,'放宽火候，夜市只出售多余的菜'],
-  ['shield','盾卫','折锋 朔风 银川',46,132,0x305882,'前排拦截，盾牌减伤'],
-  ['archer','弓手','流羽 林鸢 鹿鸣',56,78,0x327b65,'优先瞄准背着钱袋的盗贼'],
-  ['medic','医师','晚晴 甘草 清和',48,72,0xf3ebe0,'每四秒为伤势最重的队友治疗']
+  ['shield','盾卫','折锋 朔风 银川',48,145,0x305882,'前排拦截，盾牌减伤'],
+  ['archer','弓手','流羽 林鸢 鹿鸣',58,82,0x327b65,'优先瞄准背着钱袋的盗贼'],
+  ['medic','医师','晚晴 甘草 清和',50,76,0xf3ebe0,'每四秒为伤势最重的队友治疗']
  ]
+ const forgeTiers=[
+  {coins:60,wood:2,crystal:2,ingot:0,dmg:4,note:'顺手精铁锤'},
+  {coins:120,wood:3,crystal:3,ingot:0,dmg:8,note:'淬火重锤'},
+  {coins:220,wood:4,crystal:4,ingot:0,dmg:12,note:'紫晶共振锤'},
+  {coins:360,wood:0,crystal:4,ingot:1,dmg:17,note:'星纹破盾锤 · 震地范围加大'},
+  {coins:580,wood:0,crystal:6,ingot:2,dmg:23,note:'星穹秘银战锤 · 破盾重创'}
+ ]
+ const vaultTiers=[
+  {name:'Lv.1 橡木金库',rate:0.20,lockSec:5.0,interest:0,cap:0},
+  {name:'Lv.2 铁箍金库',rate:0.14,lockSec:7.5,interest:0.02,cap:60,coins:260,crystal:4,ingot:0},
+  {name:'Lv.3 星辉秘银金库',rate:0.08,lockSec:10.0,interest:0.04,cap:120,coins:580,crystal:6,ingot:2}
+ ]
+ function vaultInterest(){
+  const vt=vaultTiers[min(2,D.vaultLv-1)]
+  return vt.interest?min(vt.cap,Math.floor(s.coins*vt.interest)):0
+ }
+ function openVault(){
+  const cur=vaultTiers[min(2,D.vaultLv-1)],next=vaultTiers[D.vaultLv]
+  panel('皇家金库 · '+cur.name,d=>{
+   el(d,'p','持有 '+s.coins+' 金 · 被抢率 '+Math.round(cur.rate*100)+'% · 撬锁 '+cur.lockSec+' 秒'+(cur.interest?' · 日息 '+Math.round(cur.interest*100)+'%（预计 +'+vaultInterest()+' 金）':''))
+   const broken=w.placedSandboxItems.filter(it=>it.damaged)
+   if(broken.length)el(d,'small','⚠ '+broken.length+' 件设施受损（靠近按 E 修缮，或找 ZZJ 免费修）')
+   if(next){
+    const ok=s.coins>=next.coins&&(s.bag.crystal||0)>=next.crystal&&(s.bag.star_ingot||0)>=next.ingot
+    const req=[next.coins+' 金',next.crystal+' 紫晶',next.ingot?next.ingot+' 星纹钢锭':''].filter(Boolean).join(' + ')
+    btn(d,'加固至 '+next.name+' · '+req,()=>{
+     if(!ok)return
+     s.coins-=next.coins;s.bag.crystal-=next.crystal;if(next.ingot)s.bag.star_ingot-=next.ingot
+     D.vaultLv++;rebuildVaultMesh();A.playFanfare();ring(vault.x,w.getWalkHeight(vault.x,vault.z),vault.z,0xffd56b,4.2)
+     toast('金库已升级至 '+next.name+'！');save();openVault()
+    },'gold',!ok)
+    el(d,'small','下级：被抢 '+Math.round(next.rate*100)+'% · 撬锁 '+next.lockSec+'s · 日息 '+Math.round(next.interest*100)+'%')
+   }else el(d,'small','已达最高级星辉秘银金库')
+  })
+ }
  const record=u=>D.crew[u.id],paid=u=>record(u)?.legacy||record(u)?.until>s.day
  const active=u=>paid(u)&&u.hp>0&&!record(u).off
  const hasChef=()=>party.some(u=>u.role==='chef'&&active(u))
@@ -79,16 +125,25 @@ window.IsleWatch=function(ctx,h){
   payroll();A.playCoin();evaluateAchievements();save()
  }
  function roster(tab='def'){
-  modal('南岸守备所　·　'+s.coins+' 金',[{id:'def',label:'守备'},{id:'work',label:'庄园'},{id:'list',label:'在册'},{id:'sea',label:'海防'}],tab,(parent,t)=>{
+  modal('海岛守备所　·　'+s.coins+' 金',[{id:'def',label:'守备'},{id:'work',label:'庄园'},{id:'list',label:'在册'},{id:'sea',label:'海防与锻造'}],tab,(parent,t)=>{
    const d=el(parent,'div','','paper')
    if(t==='sea'){
-    el(d,'h3','潮汐演练　·　胜场 '+D.drills)
-    el(d,'p','按住 X 连锤，K 震地，V 避开红圈。拦下背着钱袋的人。')
+    el(d,'h3','海防演练 · 演练 '+D.drills+' 胜 · 实战 '+D.wins+' 胜')
+    el(d,'small','X 连锤 · K 震地破盾 · V 瞬步躲炸弹 · ZZJ 同行或附近时自动参战')
     btn(d,dist(coast)>8?'给南岸引路':'开始演练',()=>{close();if(dist(coast)>8)h.route(-1,37,'南岸演练场');else start(true)},'gold',!!raid||!!warn||wet||h.race())
-    el(d,'p','实战守住南岸 '+D.wins+' 次　·　'+(L.people.zzj.aff>=40?'星铠誓约已生效':'ZZJ 好感达到 40 可解锁星铠救援'))
-    el(d,'p','发现黑帆后，守卫会自行迎敌。若盗贼带着钱袋逃回船上，最多损失 21 金。')
-    if(D.forge<3)btn(d,'锤子强化 · 3 紫晶 + 2 暖木',()=>{s.bag.crystal-=3;s.bag.wood-=2;D.forge++;save();roster(t)},'',!(s.bag.crystal>=3&&s.bag.wood>=2))
-    el(d,'small','锤子 +'+D.forge+'　·　每级增加 3 点伤害。演练不会受伤或丢钱。')
+    btn(d,'皇家金库 Lv.'+D.vaultLv,()=>{close();openVault()})
+    if(D.forge<forgeTiers.length){
+     const ft=forgeTiers[D.forge]
+     const ok=s.coins>=ft.coins&&(s.bag.wood||0)>=ft.wood&&(s.bag.crystal||0)>=ft.crystal&&(s.bag.star_ingot||0)>=ft.ingot
+     const req=[ft.coins+' 金',ft.wood?ft.wood+' 暖木':'',ft.crystal?ft.crystal+' 紫晶':'',ft.ingot?ft.ingot+' 星纹钢锭':''].filter(Boolean).join(' + ')
+     btn(d,'锤子 +'+(D.forge+1)+'（'+ft.note+'）· '+req,()=>{
+      if(!ok)return
+      s.coins-=ft.coins;if(ft.wood)s.bag.wood-=ft.wood;if(ft.crystal)s.bag.crystal-=ft.crystal;if(ft.ingot)s.bag.star_ingot-=ft.ingot
+      D.forge++;A.playFanfare();save();roster(t)
+     },'gold',!ok)
+    }
+    const curBonus=D.forge>0?forgeTiers[D.forge-1].dmg:0
+    el(d,'small','战锤 +'+D.forge+'（伤害 +'+curBonus+'） · 强敌舰队掉星纹钢锭与藏宝图')
     return
    }
    if(t==='list'){
@@ -122,51 +177,86 @@ window.IsleWatch=function(ctx,h){
    el(d,'p','生命 '+u.hp+' / '+u.max+'　·　'+(a.legacy?'终身聘用':('第 '+a.until+' 天到期')))
    if(!a.legacy)btn(d,a.renew?'取消续聘':'自动续聘 · '+u.pay+' 金',()=>{a.renew=!a.renew;refresh()})
    btn(d,a.off?'回到岗位':'暂停工作',()=>{a.off=!a.off;refresh()},'',!!raid)
-   if(u.hp<u.max)btn(d,'药水治疗 +45',()=>{s.bag.potion--;u.hp=min(u.max,u.hp+45);refresh()},'',!s.bag.potion||!!raid)
+   if(u.hp<u.max)btn(d,'药水治疗 +50',()=>{s.bag.potion--;u.hp=min(u.max,u.hp+50);refresh()},'',!s.bag.potion||!!raid)
    el(d,'p','清晨恢复一半生命。休班期间合约照常计时，到期余额不足会停工。')
   })
  }
  const live=()=>enemies.filter(u=>u.hp>0)
  function init(u,x,z){
-  Object.assign(u,{x,z,y:w.getWalkHeight(x,z),moving:false,wind:0,swing:0,cd:.5,stun:0,target:null,looting:0,carrying:false})
+  Object.assign(u,{x,z,y:w.getWalkHeight(x,z),moving:false,wind:0,swing:0,cd:.6,stun:0,target:null,looting:0,carrying:false,wp:0})
   if(u.kit?.bag)u.kit.bag.visible=false
   u.group.position.set(x,u.y,z);u.group.visible=true
   return u
+ }
+ function getEnemyModel(role,idx){
+  const key=role+'_'+idx
+  if(!pool[key]){
+   const coat=role==='chief'?0x7a293f:role==='shield_pirate'?0x364a63:role==='bomber'?0x8a3a2f:0x5d3842
+   const u=pool[key]=figure(role,idx,coat,0x35293d,'top')
+   u.bar=G.bar(u.group,1.82,0xff6d57);u.arc=G.arc(scene);u.arc.material.color.setHex(0xff7659)
+   const hpMap={raider:72,thief:58,slinger:56,shield_pirate:108,bomber:64,chief:165}
+   u.max=hpMap[role]||70
+   u.group.scale.setScalar(role==='chief'?1.22:role==='shield_pirate'?1.09:1.04)
+  }
+  return pool[key]
+ }
+ function chooseWave(drill,rank){
+  if(drill)return {type:'drill',label:'南岸演练',roles:['raider','thief']}
+  const r=random()
+  const bossChance=D.wins===0?0.16:rank>=2?0.36:0.26
+  if(r<bossChance){
+   const roles=['chief','shield_pirate','thief','bomber',...(rank>=2?['slinger']:[])]
+   return {type:'fleet',label:'精英铁锚舰队（含头目）',roles,hasBoss:true}
+  }
+  if(r<0.66){
+   const roles=['shield_pirate','thief','bomber',...(rank>=1?['raider']:[])]
+   return {type:'siege',label:'铁盾爆破劫掠队',roles,hasBoss:false}
+  }
+  const roles=['raider','thief','slinger',...(rank>=2?['raider']:[])]
+  return {type:'skirmish',label:'轻骑海盗突袭队',roles,hasBoss:false}
  }
  function start(drill=false,resume=null){
   if(raid||drill&&(wet||h.race()))return
   warn=0
   const rank=resume?resume.rank:drill?0:min(3,Math.floor(D.wins/2)+Number(L.visits.length>1))
-  raid={drill,time:90,kills:0,rank}
-  if(!drill)D.wait=420+random()*360
-  const roles=['raider','thief',...(drill?[]:['slinger']),...(rank>=2?['chief']:[]),...(rank>=3?['raider']:[])]
-  roles.forEach((role,i)=>{
-   let u=pool[i]
-   if(!u){
-    u=pool[i]=figure(role,i,role==='chief'?0x7a293f:0x5d3842,0x35293d,'top')
-    u.bar=G.bar(u.group,1.77,0xff6d57);u.arc=G.arc(scene);u.arc.material.color.setHex(0xff7659)
-    u.max=[58,44,45,102,62][i];u.group.scale.setScalar(role==='chief'?1.18:1.04)
-   }
-   u.hp=u.max;enemies.push(init(u,[1,-4,3,-1,-6][i],45+(i%2)));u.group.rotation.y=PI
+  const wave=resume&&resume.roles?{type:resume.wtype||'skirmish',label:resume.wlabel||'海盗突袭',roles:resume.roles,hasBoss:resume.roles.includes('chief')}:chooseWave(drill,rank)
+  raid={drill,time:drill?85:140,kills:0,rank,wtype:wave.type,wlabel:wave.label,roles:wave.roles,hasBoss:!!wave.hasBoss}
+  if(!drill)D.wait=600+random()*420
+  enemies.length=0
+  wave.roles.forEach((role,i)=>{
+   const u=getEnemyModel(role,i)
+   u.hp=u.max;enemies.push(init(u,[-4,-1,2,-6,4][i%5],45+(i%2)));u.group.rotation.y=PI
   })
-  for(const [i,u] of guards.filter(active).entries())init(u,-3+i%5,36-Math.floor(i/5))
-  chest.position.set(coast.x,w.getWalkHeight(coast.x,coast.z),coast.z);chest.visible=boatMesh.visible=true
+  const activeGuards=guards.filter(active)
+  activeGuards.forEach((u,i)=>{
+   if(drill)init(u,-3+i%5,36-Math.floor(i/5))
+   else init(u,(i%3-1)*3.2,24-Math.floor(i/3)*12)
+  })
+  if(drill){
+   chest.position.set(coast.x,w.getWalkHeight(coast.x,coast.z),coast.z);chest.visible=true
+  }else chest.visible=false
+  boatMesh.visible=true
   if(resume){
    Object.assign(raid,{time:resume.time,kills:resume.kills})
    enemies.forEach((u,i)=>{
     const e=resume.foes[i];if(!e)return
-    Object.assign(u,{x:e.x,z:e.z,hp:e.hp,carrying:e.carrying,looting:e.looting})
+    Object.assign(u,{x:e.x,z:e.z,hp:e.hp,carrying:e.carrying,looting:e.looting,wp:e.wp||0})
     u.group.visible=u.hp>0;if(u.kit.bag)u.kit.bag.visible=u.carrying
    })
-   for(const u of guards.filter(active))if(resume.team[u.id])init(u,...resume.team[u.id])
+   for(const u of activeGuards)if(resume.team[u.id])init(u,...resume.team[u.id])
    if(resume.hero)summon(...resume.hero)
+  }else if(h.zzjFollowing&&h.zzjFollowing()){
+   const zz=villagers.find(v=>v.id==='zzj')
+   const sx=zz&&zz.group.visible?zz.x:s.px+1.1,sz=zz&&zz.group.visible?zz.z:s.pz+.7
+   summon(sx,sz)
+   voice(hero,drill?'陪你一起练练手！':'别怕，我就在你身边，一起打退他们！','rescue')
   }
-  toast(drill?'演练开始　·　拦住盗贼':'海盗登陆了！守住南岸的金箱');A.playBell();save()
+  toast(drill?'演练开始 · 拦住盗贼':'【'+wave.label+'】登岛了！守住城堡金库！');A.playBell();save()
  }
  function snapshot(){
   D.warning=warn
-  D.battle=raid&&!raid.drill?{rank:raid.rank,time:raid.time,kills:raid.kills,
-   foes:enemies.map(({x,z,hp,carrying,looting})=>({x,z,hp,carrying,looting})),
+  D.battle=raid&&!raid.drill?{rank:raid.rank,time:raid.time,kills:raid.kills,wtype:raid.wtype,wlabel:raid.wlabel,roles:raid.roles,
+   foes:enemies.map(({x,z,hp,carrying,looting,wp})=>({x,z,hp,carrying,looting,wp:wp||0})),
    team:Object.fromEntries(guards.filter(active).map(u=>[u.id,[u.x,u.z]])),
    hero:hero?.group.visible?[hero.x,hero.z]:null}:null
  }
@@ -174,27 +264,78 @@ window.IsleWatch=function(ctx,h){
   if(D.battle)start(false,D.battle)
   else if(D.warning)warn=D.warning
  }
+ function damageRandomBuildings(){
+  const intact=w.placedSandboxItems.filter(it=>!it.damaged&&Math.abs(it.x)<40&&Math.abs(it.z)<46)
+  if(!intact.length)return 0
+  const count=min(intact.length,random()<0.55?1:2)
+  for(let k=0;k<count;k++){
+   const pickIdx=Math.floor(random()*intact.length)
+   const it=intact.splice(pickIdx,1)[0]
+   w.setSandboxDamaged(it,true)
+   burst(it.x,it.y+.8,it.z,0xff8254,14,.9,false)
+  }
+  return count
+ }
+ function repairOne(entry){
+  if(!entry||!entry.damaged)return false
+  if(s.coins<12||(s.bag.wood||0)<1){toast('修缮需要 12 金 + 1 暖木（或每天找 ZZJ 免费帮修一次）');return false}
+  s.coins-=12;s.bag.wood-=1
+  w.setSandboxDamaged(entry,false)
+  A.playChop();ring(entry.x,entry.y,entry.z,0x7bf4c2,2.4);burst(entry.x,entry.y+.8,entry.z,0xffdf80,14,.8,true)
+  toast('设施已修缮完好！');save();return true
+ }
+ function repairAllFree(){
+  const broken=w.placedSandboxItems.filter(it=>it.damaged)
+  if(!broken.length)return 0
+  broken.forEach(it=>{w.setSandboxDamaged(it,false);ring(it.x,it.y,it.z,0x7bf4c2,2.2)})
+  save();return broken.length
+ }
  function finish(reason){
   const r=raid
   if(!r&&!warn)return
-  if(!r||!r.drill)D.wait=420+random()*360
+  if(!r||!r.drill)D.wait=600+random()*420
   for(const u of enemies){u.group.visible=u.arc.visible=false}
   for(const a of shots)a.mesh.visible=false
+  for(const b of bombs){b.mesh.visible=b.ring.visible=false}
   for(const u of party){u.bar(-1,camera);u.wind=u.swing=u.stun=0}
-  if(hero)hero.group.visible=false
+  const hadHero=!!hero?.group.visible
+  if(hero){
+   if(hadHero){
+    const zz=villagers.find(v=>v.id==='zzj')
+    if(zz){zz.x=hero.x;zz.z=hero.z;zz.y=w.getWalkHeight(zz.x,zz.z);zz.group.visible=true}
+   }
+   hero.group.visible=false
+  }
   enemies.length=0;chest.visible=boatMesh.visible=false;warn=0;raid=null
   if(reason==='win'&&r){
+   if(hadHero){const zz=villagers.find(v=>v.id==='zzj');if(zz)voice(zz,'搞定！有我在，谁也别想欺负你。','laugh')}
    if(r.drill){D.drills++;toast('演练成功'+(D.drills===1?'　·　首次奖励药水 ×1':''));if(D.drills===1)add('potion',1)}
    else{
-    const reward=32+r.kills*9;D.wins++;s.coins+=reward;xp(18+r.kills*3);add('potion',1)
-    if(D.wins%3===0)add('crystal',3)
-    toast('南岸安全了　+'+reward+' 金　药水 ×1'+(D.wins%3===0?'　紫晶 ×3':''))
+    const reward=38+r.kills*12+(r.hasBoss?45:0);D.wins++;s.coins+=reward;xp(24+r.kills*5);add('potion',1)
+    let extraTxt=''
+    if(r.hasBoss){
+     add('star_ingot',1);add('treasure_map',1)
+     extraTxt='　★星纹钢锭 ×1　海盗藏宝图 ×1'
+    }else if(r.wtype==='siege'){
+     add('crystal',2);extraTxt='　紫晶 ×2'
+    }else{
+     add('wood',2);extraTxt='　暖木 ×2'
+    }
+    toast('守住皇家金库！ +'+reward+' 金　药水 ×1'+extraTxt)
    }
    A.playFanfare()
-  }else if(reason==='stolen'&&r){
-   const loss=r.drill?0:min(s.coins,12+r.rank*3);s.coins-=loss
-   toast(r.drill?'演练结束　·　盗贼逃走了':'盗贼乘船逃走，损失 '+loss+' 金')
-  }else if(reason!=='down')toast('船帆消失在了雾里')
+  }else if((reason==='stolen'||reason==='timeout')&&r){
+   if(r.drill){
+    toast('演练结束　·　盗贼逃走了')
+   }else{
+    const vt=vaultTiers[min(2,D.vaultLv-1)]
+    const stealable=max(0,s.coins-20)
+    const loss=min(stealable,Math.round(s.coins*vt.rate))
+    s.coins-=loss
+    const brokenCount=damageRandomBuildings()
+    toast('海盗撤离，金库损失 '+loss+' 金'+(brokenCount?'，损坏 '+brokenCount+' 件户外设施（可修缮或找ZZJ帮忙）':''))
+   }
+  }else if(reason!=='down')toast('黑帆消失在了海雾里')
   payroll();save()
  }
  let knight
@@ -202,7 +343,7 @@ window.IsleWatch=function(ctx,h){
   if(!raid||raid.drill||D.hp>30||L.people.zzj.aff<40||hero?.group.visible||D.saved===s.day)return
   D.saved=s.day
   summon(s.px+.85,s.pz+.65)
-  shield=6;heal(36);hero.cd=.1
+  shield=6;heal(35);hero.cd=.1
   ring(hero.x,hero.y,hero.z,0x99eaff,5.3);burst(hero.x,hero.y+1,hero.z,0xb1faff,34,1.6,true)
   voice(hero,'扬扬，站我身后！','rescue');A.playFanfare()
  }
@@ -212,28 +353,30 @@ window.IsleWatch=function(ctx,h){
   hero=init(knight,x,z);hero.group.scale.setScalar(1.21);hero.hp=hero.max=999;hero.id='zzj';hero.name='ZZJ'
  }
  function heal(n){D.hp=min(100,D.hp+n)}
- function damage(n,danger=false){
+ function damage(n,danger=false,reason=''){
   if(grace||raid?.drill&&!danger||(!danger&&(shield||hurt||s.dashTimer>0)))return
-  D.hp=max(0,D.hp-n);hurt=.67;shake(.082)
-  float(s.px,s.py+1.6,s.pz,'−'+n,false)
+  const amt=max(5,Math.round(n/5)*5)
+  D.hp=max(0,D.hp-amt);hurt=.67;shake(.082)
+  float(s.px,s.py+1.6,s.pz,'−'+amt+(reason?' '+reason:''),amt>=15)
   if(raid&&!danger)saveMe()
   if(!D.hp){
-   const fee=min(s.coins,18);s.coins-=fee;s.energy=43;s.hunger=max(36,s.hunger);s.mood=max(0,s.mood-8)
-   L.health=max(56,L.health);L.cold=0;D.hp=65;grace=12;wet=false;air=16;D.hunger=D.ill=0;swing=null
-   if(raid?.drill)finish("practice");travel(3,-29,'白芷送你回到了城堡');toast('休养一会儿吧　·　诊金 '+fee+' 金')
+   const fee=min(s.coins,20);s.coins-=fee;s.energy=45;s.hunger=max(40,s.hunger);s.mood=max(0,s.mood-8)
+   L.health=max(58,L.health);L.cold=0;D.hp=65;grace=12;wet=false;air=16;D.hunger=D.ill=D.coldTick=D.drownTick=0;swing=null
+   if(raid?.drill)finish('practice');travel(3,-29,'白芷送你回到了城堡');toast('休养一会儿吧　·　诊金 '+fee+' 金')
   }
  }
- function strike(u,n,enemy=false){
+ function strike(u,n,enemy=false,breakShield=false){
   if(!u||u.hp<=0||u===hero||u.id==='zzj')return
   if(u===me){damage(n);return}
   if(!enemy&&raid?.drill)return
-  if(u.role==='shield')n=ceil(n*.62)
-  u.hp=max(0,u.hp-n);u.stun=.17
+  if(u.role==='shield')n=max(5,Math.round(n*.6/5)*5)
+  if(u.role==='shield_pirate'&&!breakShield&&!u.stun)n=max(5,ceil(n*.5))
+  u.hp=max(0,u.hp-n);u.stun=max(u.stun||0,.17)
   burst(u.x,u.y+.83,u.z,enemy?0xffbc59:0xff937e,8,.44,true)
-  float(u.x,u.y+1.47,u.z,'−'+n,n>=30)
+  float(u.x,u.y+1.47,u.z,'−'+n+(u.role==='shield_pirate'&&!breakShield?' 盾减伤':''),n>=30)
   if(!u.hp){
    u.group.visible=false;if(u.arc)u.arc.visible=false
-   if(enemy){raid.kills++;ring(u.x,u.y,u.z,0xffdfaa,1.2)}
+   if(enemy){raid.kills++;ring(u.x,u.y,u.z,0xffdfaa,1.4)}
    else{u.working=false;toast(u.name+' 负伤休养，明早恢复')}
   }
  }
@@ -241,7 +384,7 @@ window.IsleWatch=function(ctx,h){
   if(!u||dist(u)>2.75||!u.group.visible)return
   if(u.id==='zzj'){
    u.refuse=1.35;u.photo=1.4
-   voice(u,'不可以哦','refuse');return
+   voice(u,'不可以拿锤子敲我哦','refuse');return
   }
   const f=L.people[u.id]
   u.hopTimer=.77;u.bonk=.86
@@ -266,10 +409,10 @@ window.IsleWatch=function(ctx,h){
  }
  function attack(power=false){
   if(s.mode!=='play'||swing||wet||h.food()||h.photo()||s.pyOff>.08||s.dashTimer>0)return
-  if(power&&(skill||s.energy<12)){if(!skill)toast('震地需要 12 精力');return}
+  if(power&&(skill||s.energy<14)){if(!skill)toast('震地需要 14 精力');return}
   if(s.mounted)ride(false);rise()
-  if(power){s.energy-=12;skill=5}
-  const enemy=nearest(live(),me,3.4)
+  if(power){s.energy-=14;skill=5}
+  const enemy=nearest(live(),me,3.8)
   const friends=[...villagers,...party,...(hero?[hero]:[])].filter(v=>v.group.visible&&abs(v.y-s.py)<1.85)
   const target=enemy||nearest(friends.filter(v=>!raid||v.id==='zzj'),me,2.6)
   if(target)s.yaw=angle(me,target)
@@ -282,14 +425,16 @@ window.IsleWatch=function(ctx,h){
   const a=swing;a.t+=dt
   if(!a.hit&&a.t>=a.length*.46){
    a.hit=true
-   const heavy=a.power||combo===2,range=a.power?4.6:2.72
-   const targets=live().filter(u=>dist(u)<range&&(a.power||cos(angle(me,u)-a.dir)>.17))
+   const bonus=D.forge>0?forgeTiers[min(forgeTiers.length-1,D.forge-1)].dmg:0
+   const heavy=a.power||combo===2,range=a.power?(D.forge>=4?5.4:4.6):2.8
+   const targets=live().filter(u=>dist(u)<range&&(a.power||cos(angle(me,u)-a.dir)>.15))
    if(a.target?.id==='zzj'){tease(a.target);keys.delete('KeyX')}
-   if(a.power)ring(s.px,s.py+.15,s.pz,0xffc964,4.6)
+   if(a.power)ring(s.px,s.py+.15,s.pz,0xffc964,range)
    if(targets.length){
     for(const u of targets){
-     strike(u,(a.power?36:heavy?30:18)+3*D.forge,true)
-     if(heavy){u.stun=.58;u.wind=0;u.z=min(46,u.z+.52*cos(angle(me,u)));u.x=min(5,u.x+.52*sin(angle(me,u)))}
+     const breakSh=a.power||D.forge>=5||(heavy&&cos(angle(u,me)-u.group.rotation.y)<0)
+     strike(u,(a.power?32:heavy?26:16)+bonus,true,breakSh)
+     if(heavy){u.stun=a.power?1.1:.58;u.wind=0;const ang=angle(me,u);const nx=u.x+.58*sin(ang),nz=u.z+.58*cos(ang);if(w.getWalkHeight(nx,nz)>=.38){u.x=nx;u.z=nz}}
     }
     shake(heavy?.14:.055);A.playMineHit()
    }else if(!a.enemy&&a.target&&a.target.id!=='zzj'){tease(a.target);keys.delete('KeyX')}
@@ -318,13 +463,13 @@ window.IsleWatch=function(ctx,h){
    }
   }else if(hurt)b.rotation.x=-.29*hurt
  }
-
  function walk(u,v,dt,speed,r){
   const d=dist(u,v)
   u.group.rotation.y=angle(u,v)
   if(d<=r)return false
   const a=min(d-r,speed*dt)/d
-  const nx=u.x+(v.x-u.x)*a,nz=u.z+(v.z-u.z)*a
+  let nx=u.x+(v.x-u.x)*a,nz=u.z+(v.z-u.z)*a
+  if(h.pushClear)[nx,nz]=h.pushClear(nx,nz)
   if(w.getWalkHeight(nx,nz)<.38)return true
   u.x=nx;u.z=nz;u.moving=true
   return true
@@ -345,7 +490,7 @@ window.IsleWatch=function(ctx,h){
    kit.left.rotation.x=1.33
   }else{
    arms[1].rotation.set(u.wind?-2.68:u.swing?-.69-lift*.82:-.64+.28*step,0,-.3*lift)
-   arms[0].rotation.x=u.role==='shield'||u===hero?-1.12:-.32-step
+   arms[0].rotation.x=u.role==='shield'||u.role==='shield_pirate'||u===hero?-1.12:-.32-step
   }
   if(kit?.cape)kit.cape.rotation.x=.25+.32*abs(step)+.12*sin(t*4)
   react(u,dt,t)
@@ -354,16 +499,29 @@ window.IsleWatch=function(ctx,h){
    u.arc.visible=!!u.wind||u.swing>.15
    if(u.arc.visible){
     u.arc.position.set(u.x,u.y+(u.wind?.13:.72),u.z)
-    u.arc.rotation.set(-PI/2,g.rotation.y-PI/2,0,'YXZ');u.arc.scale.setScalar(u.role==='slinger'?1:2.24)
+    u.arc.rotation.set(-PI/2,g.rotation.y-PI/2,0,'YXZ');u.arc.scale.setScalar(u.role==='slinger'||u.role==='bomber'?1.15:u.role==='chief'?2.7:2.2)
     u.arc.material.opacity=u.wind?.38+.19*sin(24*t):.88
    }
   }
  }
- function shoot(u,v,hostile){
+ function shoot(u,v,hostile,dmgOverride){
   let a=shots.find(a=>!a.mesh.visible)
   if(!a){a={mesh:G.arrow(scene)};shots.push(a)}
-  Object.assign(a,{v,hostile,t:0,duration:max(.19,dist(u,v)/12),x:u.x,y:u.y+.84,z:u.z,tx:v.x,ty:v.y+.7,tz:v.z})
+  Object.assign(a,{v,hostile,dmg:dmgOverride||(hostile?10:16),t:0,duration:max(.19,dist(u,v)/13),x:u.x,y:u.y+.95,z:u.z,tx:v.x,ty:v.y+.7,tz:v.z})
   a.mesh.visible=true;a.mesh.position.set(a.x,a.y,a.z);a.mesh.lookAt(a.tx,a.ty+1,a.tz)
+ }
+ function lobBomb(u,v){
+  let b=bombs.find(o=>!o.mesh.visible)
+  if(!b){
+   const rMesh=new THREE.Mesh(new THREE.RingGeometry(1.75,2.05,28),new THREE.MeshBasicMaterial({color:0xff5942,transparent:true,opacity:.78,side:THREE.DoubleSide,depthWrite:false}))
+   rMesh.rotation.x=-PI/2;rMesh.visible=false;scene.add(rMesh)
+   b={mesh:G.bomb(scene),ring:rMesh}
+   bombs.push(b)
+  }
+  const ty=w.getWalkHeight(v.x,v.z)
+  Object.assign(b,{t:0,duration:1.15,x:u.x,y:u.y+1.0,z:u.z,tx:v.x,ty,tz:v.z})
+  b.mesh.visible=b.ring.visible=true
+  b.ring.position.set(v.x,ty+.08,v.z)
  }
  function flight(dt){
   for(const a of shots)if(a.mesh.visible&&raid){
@@ -372,71 +530,132 @@ window.IsleWatch=function(ctx,h){
    m.lookAt(x,y,z);m.position.set(x,y,z)
    if(k===1){
     m.visible=false
-    if(v.hp&&dist(v,m.position)<1.3&&(v!==me||s.pyOff<.88))strike(v,a.hostile?6:16,!a.hostile)
+    if(v.hp&&dist(v,m.position)<1.5&&(v!==me||s.pyOff<.88))strike(v,a.dmg,!a.hostile)
+   }
+  }
+  for(const b of bombs)if(b.mesh.visible&&raid){
+   const k=min(1,(b.t+=dt)/b.duration)
+   const x=b.x+(b.tx-b.x)*k,y=b.y+(b.ty-b.y)*k+4.2*k*(1-k),z=b.z+(b.tz-b.z)*k
+   b.mesh.position.set(x,y,z);b.mesh.rotation.x+=dt*8
+   b.ring.scale.setScalar(.55+.45*k)
+   if(k===1){
+    b.mesh.visible=b.ring.visible=false
+    ring(b.tx,b.ty+.1,b.tz,0xff6a3d,2.4);burst(b.tx,b.ty+.5,b.tz,0xff9642,16,1.2,true);A.playFirework();shake(.12)
+    if(dist(me,{x:b.tx,z:b.tz})<2.2&&s.pyOff<.9)damage(15)
+    for(const g of guards.filter(active))if(dist(g,{x:b.tx,z:b.tz})<2.2)strike(g,15,false)
    }
   }
  }
  function fight(u,targets,dt,hostile=false){
-  const ranger=u.role==='archer'||u.role==='slinger',med=u.role==='medic',boss=u.role==='chief'
-  const radius=ranger?9:med?5:u===hero?3:1.63
+  const ranger=u.role==='archer'||u.role==='slinger',bomber=u.role==='bomber',med=u.role==='medic',boss=u.role==='chief'
+  const radius=ranger?9.5:bomber?7.5:med?5.5:u===hero?3.1:boss?2.1:1.68
   if(u.wind){
    u.wind=max(0,u.wind-dt)
    if(!u.wind){
-    u.swing=.31;u.cd=u===hero?.44:med?4:u.civil?2.6:hostile?1.52:1
+    u.swing=.31;u.cd=u===hero?.48:med?4:bomber?2.6:u.civil?2.6:hostile?1.6:1.05
     const v=u.target
     if(!v?.hp||!targets.includes(v))return
     if(med){
-     if(v===me)heal(12);else v.hp=min(v.max,v.hp+14)
+     if(v===me)heal(15);else v.hp=min(v.max,v.hp+18)
      ring(v.x,v.y,v.z,0x8af9cb,1.6);return
     }
+    if(bomber)return lobBomb(u,v)
     if(ranger)return shoot(u,v,hostile)
-    if(dist(u,v)>radius+.63||cos(angle(u,v)-u.group.rotation.y)<.28||v===me&&s.pyOff>.88)return
+    if(dist(u,v)>radius+.68||cos(angle(u,v)-u.group.rotation.y)<.25||v===me&&s.pyOff>.88)return
     if(u===hero){
      ring(u.x,u.y,u.z,0x73e5ff,3.6)
-     for(const e of targets)if(dist(u,e)<3.6)strike(e,82,true)
-    }else strike(v,hostile?boss?12:8:u.civil?3:13,!hostile)
+     for(const e of targets)if(dist(u,e)<3.6)strike(e,46,true,true)
+    }else strike(v,hostile?(boss?20:10):(u.civil?5:14),!hostile)
    }
    return
   }
   const v=med?targets.filter(o=>o.hp<o.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]:
    (ranger&&!hostile&&targets.find(e=>e.carrying))||nearest(targets,u)
   if(!v)return
-  if(walk(u,v,dt,u===hero?6:u.civil?1.9:hostile?1.7:2.85,radius)||u.cd>0)return
-  u.target=v;u.wind=hostile?boss?1.02:.7:u===hero?.22:.36
+  if(walk(u,v,dt,u===hero?6.2:u.civil?1.9:hostile?(boss?1.85:2.05):3.0,radius)||u.cd>0)return
+  u.target=v;u.wind=hostile?(boss?1.05:bomber?.95:.72):u===hero?.24:.36
  }
  function moveUnit(u,dt){
   u.moving=false
   for(const key of ['swing','cd','stun'])u[key]=max(0,(u[key]||0)-dt)
  }
  function defend(dt,t){
+  // ZZJ automatically joins combat whenever following the player OR nearby the fight!
+  if(!hero?.group.visible){
+   const zz=villagers.find(v=>v.id==='zzj')
+   const zzFollow=!!(h.zzjFollowing&&h.zzjFollowing())
+   const zzNear=zz&&zz.group.visible&&(dist(zz,me)<22||live().some(e=>dist(zz,e)<20))
+   if(zzFollow||(!raid.drill&&zzNear)){
+    const sx=zz&&zz.group.visible?zz.x:s.px+1.1,sz=zz&&zz.group.visible?zz.z:s.pz+.7
+    summon(sx,sz)
+    ring(hero.x,hero.y,hero.z,0x99eaff,3.6);burst(hero.x,hero.y+1,hero.z,0xb1faff,20,1.2,true)
+    voice(hero,raid.drill?'我也来一起练手！':'扬扬别怕，交给我一起打！','rescue')
+   }
+  }
   const allies=guards.filter(active)
   if(hero?.group.visible)allies.push(hero)
-  const present=dist(coast)<15&&!wet
+  const targetObj=raid.drill?coast:vault
+  const nearFight=live().some(e=>dist(e)<18)||dist(targetObj)<18
+  const present=nearFight&&!wet&&!inside()
   if(present)saveMe()
-  for(const u of servants)if(active(u)&&!raid.drill&&dist(u,coast)<9)allies.push(u)
+  for(const u of servants)if(active(u)&&!raid.drill&&live().some(e=>dist(u,e)<8))allies.push(u)
   for(const u of allies){
    moveUnit(u,dt)
    if(!u.stun){
-    if(u.civil&&u.hp<u.max*.5)walk(u,{x:u.x,z:26},dt,2.7,.4)
+    if(u.civil&&u.hp<u.max*.5)walk(u,{x:u.x,z:-24},dt,2.7,.4)
     else fight(u,u.role==='medic'?(present?[me,...allies]:allies):live(),dt)
    }
    animate(u,dt,t)
   }
+  if(!raid.drill&&w.turrets){
+   for(const tr of w.turrets){
+    if(!tr.active)continue
+    tr.cd=max(0,(tr.cd||0)-dt)
+    const foe=nearest(live(),tr,15.5)
+    if(foe&&tr.group?.userData.turretHead){
+     tr.group.userData.turretHead.rotation.y=angle(tr,foe)
+     if(tr.cd<=0){
+      tr.cd=2.15
+      shoot({x:tr.x,y:tr.y+1.4,z:tr.z},foe,false,15)
+      A.playDash()
+     }
+    }
+   }
+  }
+  const vt=vaultTiers[min(2,D.vaultLv-1)]
+  const lockDur=raid.drill?4:vt.lockSec
   for(const u of live()){
    moveUnit(u,dt)
    if(!u.stun){
     if(u.role==='thief'){
      if(u.carrying){
-      if(!walk(u,boat,dt,1.29,.45))return finish('stolen')
-     }else if(!walk(u,coast,dt,1.23,.78)){
-      u.looting+=dt;u.group.rotation.y=t*3
-      if(u.looting>=4){u.carrying=true;u.kit.bag.visible=true;toast('钱袋被拿走了，截住盗贼！')}
+      if(raid.drill){
+       if(!walk(u,boat,dt,1.35,.5))return finish('stolen')
+      }else{
+       const backWp=u.wp>0?raidPath[u.wp-1]:boat
+       if(!walk(u,backWp,dt,1.65,1.2)){
+        if(u.wp>0)u.wp--
+        else return finish('stolen')
+       }
+      }
+     }else{
+      const goalPt=raid.drill?coast:raidPath[min(raidPath.length-1,u.wp||0)]
+      if(!walk(u,goalPt,dt,raid.drill?1.3:1.85,goalPt===targetObj?.95:1.6)){
+       if(!raid.drill&&u.wp<raidPath.length-1){u.wp++}
+       else{
+        u.looting+=dt;u.group.rotation.y=t*3
+        if(u.looting>=lockDur){u.carrying=true;u.kit.bag.visible=true;toast('金库被撬开了！快在盗贼逃回南岸船前截住他！');A.playBell()}
+       }
+      }
      }
     }else{
-     const targets=allies.filter(o=>o.hp>0)
-     if(present)targets.push(me)
-     if(!targets.length){u.wind=0;walk(u,coast,dt,1.69,1.26)}
-     else fight(u,targets,dt,true)
+     const targets=allies.filter(o=>o.hp>0&&dist(u,o)<14)
+     if(present&&dist(u)<14)targets.push(me)
+     if(!targets.length){
+      u.wind=0
+      const goalPt=raid.drill?coast:raidPath[min(raidPath.length-1,u.wp||0)]
+      if(!walk(u,goalPt,dt,2.05,1.8)&&!raid.drill&&u.wp<raidPath.length-1)u.wp++
+     }else fight(u,targets,dt,true)
      if(!raid)return
     }
    }
@@ -445,7 +664,7 @@ window.IsleWatch=function(ctx,h){
   flight(dt)
   if(!raid)return
   if(!live().length)return finish('win')
-  if((raid.time-=dt)<=0)finish(live().some(u=>u.carrying)?'stolen':'timeout')
+  if((raid.time-=dt)<=0)finish(live().some(u=>u.carrying)||!raid.drill?'stolen':'timeout')
  }
  function swim(x,z){
   if(s.mode!=='play'||s.mounted||s.pyOff>0||s.dashTimer>0||swing||h.food()||h.race())return false
@@ -462,24 +681,30 @@ window.IsleWatch=function(ctx,h){
  function exposure(dt,t){
   if(s.py>=.38)wet=false
   if(wet){
-   air=max(0,air-dt);s.energy=max(0,s.energy-6*dt);L.cold=min(100,L.cold+dt*1.45)
+   air=max(0,air-dt);s.energy=max(0,s.energy-6*dt);L.cold=min(100,L.cold+dt*1.55)
    if((foam-=dt)<0){foam=.56;ring(s.px,.06,s.pz,0xa5edff,1.2)}
   }else air=min(16,air+dt*4)
-  D.hunger=s.hunger<=1?D.hunger+dt:0;D.ill=L.health<24?D.ill+dt:0
+  if(!air&&wet){D.drownTick=(D.drownTick||0)+dt}else D.drownTick=0
+  D.hunger=s.hunger<=1?D.hunger+dt:0
+  D.ill=L.health<24?D.ill+dt:0
+  D.coldTick=L.cold>=88?((D.coldTick||0)+dt):0
   if(!hurt){
-   if(!air&&wet)damage(5,true)
-   else if(D.hunger>28||D.ill>24)damage(1,true)
-   else if(!wet&&!raid&&h.rest()&&s.hunger>5&&L.health>=24)heal(dt*(h.rest().type==='spa'?3:1.1))
+   if(D.drownTick>=2.0){D.drownTick=0;damage(5,true,'溺水')}
+   else if(D.coldTick>=4.0){D.coldTick=0;damage(5,true,'严寒')}
+   else if(D.hunger>=28){D.hunger=24;damage(5,true,'饥饿')}
+   else if(D.ill>=24){D.ill=20;damage(5,true,'重病')}
+   else if(!wet&&!raid&&h.rest()&&s.hunger>5&&L.health>=24&&L.cold<80)heal(dt*(h.rest().type==='spa'?3.2:1.4))
   }
  }
  function tick(dt,t){
   if(D.day!==s.day)payroll()
+  if(vaultMesh?.userData.crest){vaultMesh.userData.crest.rotation.y=t*1.6}
   if(dt<=0||s.mode!=='play')return
   for(const u of guards)if(!raid&&active(u)){
-   if(dist(coast)>49){u.group.visible=false;continue}
-   const x=-5+u.i*3+(u.j-4)*1.1+sin(t*.45+u.j),z=31+(u.j-4)*1.8
-   if(!u.group.visible||dist(u,coast)>16)init(u,x,z)
-   moveUnit(u,dt);walk(u,{x,z},dt,.62,.04);animate(u,dt,t)
+   if(here()>=0){u.group.visible=false;continue}
+   const x=(u.j-5)*4.5+u.i*2.6+sin(t*.45+u.j),z=u.i===0?-22:26+(u.j-4)*2.0
+   if(!u.group.visible||dist(u,{x,z})>26)init(u,x,z)
+   moveUnit(u,dt);walk(u,{x,z},dt,.65,.06);animate(u,dt,t)
   }
   if((captionTime-=dt)<=0)caption.hidden=true
   chain=max(0,chain-dt);skill=max(0,skill-dt);hurt=max(0,hurt-dt);shield=max(0,shield-dt);grace=max(0,grace-dt)
@@ -492,7 +717,7 @@ window.IsleWatch=function(ctx,h){
   if(raid)defend(dt,t)
   else if(warn>0){const old=ceil(warn);warn=max(0,warn-dt);if(old!==ceil(warn)&&[10,5,3,2,1].includes(ceil(warn)))A.playBell();if(!warn)start()}
   else if(!inside()&&here()<0&&!wet&&!h.rest()&&!h.race()&&!h.photo()&&D.hp>45&&(D.wait-=dt)<=0){
-   warn=22+ceil(dist(coast)/3.8);A.playBell();voice(villagers.find(v=>v.id==='town0_0'),'黑帆！他们冲着南岸的金箱来了。','rescue')
+   warn=26+ceil(dist(coast)/4.2);A.playBell();voice(villagers.find(v=>v.id==='town0_0'),'黑帆靠近！他们直奔城堡门口的皇家金库来了！','rescue')
   }
  }
  function hud(show){
@@ -501,15 +726,17 @@ window.IsleWatch=function(ctx,h){
   banner.hidden=!show||!(wet||raid||warn)
   if(banner.hidden)return
   const thief=live().find(u=>u.role==='thief')
+  const lead=thief||live()[0]||(raid?.drill?coast:vault)
+  const lockDur=raid?.drill?4:vaultTiers[min(2,D.vaultLv-1)].lockSec
   status.textContent=wet?'气息 '+ceil(air)+' 秒　♥ '+ceil(D.hp):warn?'黑帆靠近　'+ceil(warn)+' 秒':
-   (raid.drill?'演练':'南岸')+'　'+live().length+' 人　♥ '+ceil(D.hp)+(thief?.carrying?'　追钱袋！':thief?.looting?'　开箱 '+Math.floor(thief.looting*25)+'%':'')
+   (raid.drill?'演练':raid.wlabel)+'　余 '+live().length+' 人　♥ '+ceil(D.hp)+(thief?.carrying?'　盗贼携款逃跑中！':thief?.looting?'　撬金库 '+Math.min(100,Math.floor(thief.looting/lockDur*100))+'%':'')
   ok.hidden=!wet;leave.hidden=!raid?.drill
-  direction.hidden=wet||dist(coast)<5
+  direction.hidden=wet||dist(lead)<5
   if(!direction.hidden){
-   status.textContent+='　南岸 '+ceil(dist(coast))+' m'
-   direction.style.transform='rotate('+(atan2(coast.x-s.px,s.pz-coast.z)+s.camYaw-PI/2)+'rad)'
+   status.textContent+='　目标 '+ceil(dist(lead))+' m'
+   direction.style.transform='rotate('+(atan2(lead.x-s.px,s.pz-lead.z)+s.camYaw-PI/2)+'rad)'
   }
-  pulse.hidden=wet||!raid;pulse.disabled=skill>0||s.energy<12;pulse.textContent=skill?'震地 '+ceil(skill):'震地 K'
+  pulse.hidden=wet||!raid;pulse.disabled=skill>0||s.energy<14;pulse.textContent=skill?'震地 '+ceil(skill):'震地 K'
  }
  function key(k){
   if(k==='KeyU'&&wet){shoreUp();return true}
@@ -519,5 +746,12 @@ window.IsleWatch=function(ctx,h){
   if(k==='KeyK'){attack(true);return true}
   return false
  }
- return {tick,snapshot,resume,hud,key,roster,pose,react,attack,hasChef,swim,heal,payroll,get wet(){return wet},get inBattle(){return raid&&!raid.drill},get fighting(){return !!(raid||warn)}}
+ function getCombatActors(){
+  const out=[]
+  for(const u of guards)if(u.group.visible)out.push(u)
+  for(const u of enemies)if(u.group.visible&&u.hp>0)out.push(u)
+  if(hero?.group.visible)out.push(hero)
+  return out
+ }
+ return {tick,snapshot,resume,hud,key,roster,pose,react,attack,hasChef,swim,heal,payroll,openVault,vaultInterest,repairOne,repairAllFree,voice,getCombatActors,get wet(){return wet},get inBattle(){return raid&&!raid.drill},get fighting(){return !!(raid||warn)}}
 }

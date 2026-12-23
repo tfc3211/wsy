@@ -32,7 +32,7 @@
 
   // Harbor Peninsula (Region 3: 星灯古港与商业街) landmass & bridge geometry
   const HARBOR_ISLE = {
-    cx: 29.0, cz: 34.0, cy: 0.95, radius: 10.6,
+    cx: 30.2, cz: 34.8, cy: 0.95, radius: 13.4,
     bridgeA: [14.6, 0.95, 28.0], bridgeB: [20.2, 0.95, 30.8], bridgeW: 2.15
   };
 
@@ -88,10 +88,10 @@
     let h = 1.48 + northT * 2.65;
 
     if (x < -11.5) {
-      if (x > -36 && z > -15 && z < 24) {
-        // Flatten West Grove farming & ranch terrace gently
-        const gFlat = 1 - THREE.MathUtils.smoothstep(Math.hypot(x + 26.5, z - 5.0), 7.5, 14.0);
-        h = THREE.MathUtils.lerp(h + 0.45, 2.52, gFlat * 0.85);
+      if (x > -38 && z > -17 && z < 26) {
+        // Flatten Spacious West Grove farming & ranch terrace
+        const gFlat = 1 - THREE.MathUtils.smoothstep(Math.hypot(x + 27.0, z - 5.0), 11.5, 18.0);
+        h = THREE.MathUtils.lerp(h + 0.42, 2.52, gFlat * 0.92);
       }
       if (x < -33.5) {
         const cx = Math.min(18, -33.5 - x);
@@ -115,10 +115,12 @@
       h = THREE.MathUtils.lerp(h, 1.62, fx * fz);
     }
 
-    // Flatten Manor Plaza
-    if (z < -18 && z > -51 && x > -15 && x < 15) {
-      const fx = 1 - THREE.MathUtils.smoothstep(Math.abs(x), 10.2, 14.5);
-      const fz = 1 - THREE.MathUtils.smoothstep(Math.abs(z + 36.0), 11.5, 16.5);
+    // Flatten Expanded Grand Castle Courtyard & Side Gardens (huge buildable space!)
+    if (z < -16 && z > -51 && x > -25 && x < 16.5) {
+      const fx = x < 0
+        ? (1 - THREE.MathUtils.smoothstep(-x, 19.5, 24.5))
+        : (1 - THREE.MathUtils.smoothstep(x, 12.8, 16.2));
+      const fz = 1 - THREE.MathUtils.smoothstep(Math.abs(z + 34.5), 14.0, 18.2);
       h = THREE.MathUtils.lerp(h, 4.12, fx * fz);
     }
 
@@ -135,11 +137,17 @@
     const harborRamp = Math.exp(-(((z - 15.2) / 5.5) ** 2));
     const eastEdgeX = 8.2 + Math.sin(z * 0.13) * 1.6 + beachFactor * 7.5 + harborRamp * 2.5;
 
-    if (x > eastEdgeX - 3.5 && !(x > 17.0 && z < -20.0)) {
+    if (x > eastEdgeX - 3.5 && !(x > 17.0 && z < -20.0) && !(x <= 15.2 && z <= -18.0 && z >= -48.0)) {
       const over = x - (eastEdgeX - 3.5);
       const slopeW = 4.6 + beachFactor * 7.5 + harborRamp * 4.5;
       const t = THREE.MathUtils.clamp(over / slopeW, 0, 1.3);
       h = THREE.MathUtils.lerp(h, -1.75, Math.min(1, t * t * 1.15));
+    }
+    // Carve harbor cove cleanly under wooden pier & market deck so grass never buries the dock or stall
+    if (x > 10.4 && z > 11.0 && z < 22.4) {
+      const hx = THREE.MathUtils.smoothstep(x, 10.4, 13.4);
+      const hz = 1 - THREE.MathUtils.smoothstep(Math.abs(z - 16.7), 3.6, 5.7);
+      h = THREE.MathUtils.lerp(h, -0.75, hx * hz);
     }
 
     if (z > 43.0) {
@@ -160,12 +168,18 @@
 
   function getWalkHeight(x,z){
     if (Math.abs(x)>48 || Math.abs(z)>54) return window.VOYAGE.height(x,z);
-    if (Math.abs(x)<=20 && Math.abs(x)>7.5 && z>=-47.3 && z<=-36) return 4.24;
+    if (Math.abs(x)<=20 && z>=-47.3 && z<=-36.0) return 4.24;
+    // Smooth step ramp into castle front entrance
+    if (Math.abs(x)<=2.2 && z>-36.0 && z<=-35.15) return THREE.MathUtils.lerp(4.24, 4.20, (z + 36.0) / 0.85);
+    // Castle courtyard lawns, red carpet & stone terrace (exact mesh surface match)
+    if (((x>=-19.5 && x<=-8.9) || (x>=4.3 && x<=13.5)) && z>=-33.9 && z<=-20.5) return Math.max(4.20, getTerrainHeight(x, z));
+    if (Math.abs(x)<=1.9 && z>=-35.6 && z<=-29.2) return Math.max(4.20, getTerrainHeight(x, z));
+    if (x>=-21.5 && x<=14.2 && z>=-36.0 && z<=-18.5) return Math.max(4.15, getTerrainHeight(x, z));
+    // South seaside boardwalk exact deck top (1.09 + 0.11 = 1.20)
+    if (x>=4.7 && x<=15.7 && z>=30.5 && z<=39.1) return Math.max(1.20, getTerrainHeight(x, z));
     // Prevent walking into locked regions even via shallow stream edges
     if (!regionFlags.region_grove && x < -15.6) return -1.5;
     if (!regionFlags.region_lighthouse && x > 15.5 && z < -18.0) return -1.5;
-
-    if (x >= -8.3 && x <= 8.3 && z >= -47.3 && z <= -36.0) return 4.24;
 
     const hp = getHarborPeninsulaInfo(x, z);
     const sb = getSeaBridgeInfo(x, z);
@@ -179,7 +193,7 @@
       if (x < 11.4) {
         const t = THREE.MathUtils.clamp((x - 8.2) / 3.2, 0, 1);
         baseH = Math.max(th, THREE.MathUtils.lerp(Math.max(0.62, th), 0.62, t));
-      } else baseH = 0.62;
+      } else baseH = Math.max(th, 0.62);
     }
     if (hp.on) return Math.max(baseH, hp.y);
     return baseH;
@@ -202,6 +216,11 @@
     const sprinklerTowers = [];
     const fireworkTubes = [];
     const benches = [];
+    const heaters = [];
+    const swings = [];
+    const turrets = [];
+    const observatories = [];
+    const fountainDrops = [];
     const placedSandboxItems = [];
 
     // 1. VIBRANT STORYBOOK 24-HOUR SKY DOME (Rich blue & sunset hues, zero white blowout!)
@@ -714,11 +733,11 @@
       addFarmPlot(px, getTerrainHeight(px, pz), pz, 'dryland', crop, crop ? 3 : 0, 'region_home');
     });
 
-    // Region 2: 4 Irrigated Rice/Lotus Paddies (清泉水田) + 4 Herb/Flower Beds (香草花圃)
-    [[-27.5, 11.2, 'rice'], [-24.9, 11.2, 'lotus'], [-27.5, 13.8, null], [-24.9, 13.8, null]].forEach(([px, pz, crop]) => {
+    // Region 2: 6 Irrigated Rice/Lotus Paddies (清泉水田) + 6 Herb/Flower Beds (香草花圃)
+    [[-27.5, 11.2, 'rice'], [-24.9, 11.2, 'lotus'], [-27.5, 13.8, null], [-24.9, 13.8, null], [-30.1, 11.2, null], [-30.1, 13.8, null]].forEach(([px, pz, crop]) => {
       addFarmPlot(px, getTerrainHeight(px, pz), pz, 'paddy', crop, crop ? 3 : 0, 'region_grove');
     });
-    [[-27.5, 0.2, 'cotton'], [-24.9, 0.2, 'herb'], [-27.5, 2.8, 'tulip'], [-24.9, 2.8, null]].forEach(([px, pz, crop]) => {
+    [[-27.5, 0.2, 'cotton'], [-24.9, 0.2, 'herb'], [-27.5, 2.8, 'tulip'], [-24.9, 2.8, null], [-30.1, 0.2, null], [-30.1, 2.8, null]].forEach(([px, pz, crop]) => {
       addFarmPlot(px, getTerrainHeight(px, pz), pz, 'garden', crop, crop ? 3 : 0, 'region_grove');
     });
 
@@ -771,11 +790,13 @@
         cow.rotation.y = idx ? -0.6 : 0.7;
         bg.add(cow);
         cows.push({ mesh: cow, phase: idx * 2.5 });
+        colliders.push({ x: bx + ox, z: bz + oz, r: 0.68, region: 'region_grove' });
       });
       const milkChurn = window.ISLE_MODELS.createMilk3D(1.7);
       milkChurn.position.set(0.95, 0.35, 1.15);
       bg.add(milkChurn);
       regionGroups.region_grove.add(bg);
+      colliders.push({ box: true, minX: bx - 2.5, maxX: bx + 0.9, minZ: bz - 1.9, maxZ: bz + 0.9, region: 'region_grove' });
       return { x: bx + 1.0, y: by, z: bz + 0.4, cows, milkChurn, milkReady: true, timer: 0, region: 'region_grove' };
     })();
 
@@ -811,7 +832,8 @@
       finial.position.y = 6.75; ag.add(finial);
 
       regionGroups.region_harbor.add(ag);
-      return { x: ax - 2.4, y: ay, z: az - 2.6, centerX: ax, centerZ: az, group: ag };
+      colliders.push({ x: ax, z: az, r: 3.75, region: 'region_harbor' });
+      return { x: ax - 3.3, y: ay, z: az - 3.3, centerX: ax, centerZ: az, group: ag };
     })();
 
     function syncAquariumFishModels(donatedIds) {
@@ -849,7 +871,8 @@
       tg.add(tavernLight);
 
       regionGroups.region_harbor.add(tg);
-      return { x: tx - 1.6, y: ty, z: tz + 1.8, light: tavernLight, group: tg };
+      colliders.push({ x: tx, z: tz, r: 2.55, region: 'region_harbor' });
+      return { x: tx - 2.35, y: ty, z: tz + 2.35, light: tavernLight, group: tg };
     })();
 
     // =========================================================================
@@ -860,12 +883,14 @@
       const px = 5.4, pz = 23.6, py = getTerrainHeight(px, pz);
       const pg = new THREE.Group();
       pg.position.set(px, py, pz);
-      const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.16, 18), warmStoneMat);
-      pad.position.y = 0.08; pad.receiveShadow = true; pg.add(pad);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.85, 0.56, 18), warmStoneMat);
+      pad.position.y = -0.14; pad.receiveShadow = true; pg.add(pad);
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + 0.4;
+        const cx = Math.cos(a) * 1.9, cz = Math.sin(a) * 1.9;
         const p = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 2.3, 8), woodMat);
-        p.position.set(Math.cos(a) * 1.9, 1.15, Math.sin(a) * 1.9); pg.add(p);
+        p.position.set(cx, 1.15, cz); pg.add(p);
+        colliders.push({ x: px + cx, z: pz + cz, r: 0.22 });
       }
       const dome = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.15, 8), new THREE.MeshStandardMaterial({ color: 0xe07b9b, roughness: 0.82 }));
       dome.position.y = 2.82; dome.castShadow = true; pg.add(dome);
@@ -882,6 +907,7 @@
       const logPile = window.ISLE_MODELS.createWoodLog3D(1.8);
       logPile.position.set(0.8, 0.95, 0); wg.add(logPile);
       worldGroup.add(wg);
+      colliders.push({ box: true, minX: wx - 0.35, maxX: wx + 1.95, minZ: wz - 0.65, maxZ: wz + 0.65 });
     })();
 
     // Well & Windmill
@@ -929,13 +955,18 @@
     for (let px = 8.4; px <= 25.0; px += 0.5) {
       const y = px < 11.4 ? THREE.MathUtils.lerp(getTerrainHeight(8.2, 15.2), 0.62, (px - 8.4) / 3.0) : 0.62;
       const plank = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.12, 3.9), woodMat);
-      plank.position.set(px, y, 15.2); plank.receiveShadow = true; plank.castShadow = true;
+      plank.position.set(px, y - 0.06, 15.2); plank.receiveShadow = true; plank.castShadow = true;
       dockGroup.add(plank);
     }
     for (let pz = 17.4; pz <= 20.1; pz += 0.5) {
       const plank = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.12, 0.44), woodMat);
-      plank.position.set(15.6, 0.62, pz); plank.receiveShadow = true; dockGroup.add(plank);
+      plank.position.set(15.6, 0.56, pz); plank.receiveShadow = true; dockGroup.add(plank);
     }
+    // Grounded wooden pilings supporting the harbor pier & market deck
+    [[12.2, 13.4], [12.2, 17.0], [18.2, 13.4], [18.2, 17.0], [24.6, 13.4], [24.6, 17.0], [13.2, 20.0], [18.0, 20.0]].forEach(([sx, sz]) => {
+      const piling = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.9, 8), darkWoodMat);
+      piling.position.set(sx, -0.35, sz); dockGroup.add(piling);
+    });
     const stallGroup = new THREE.Group();
     stallGroup.position.set(15.6, 0.62, 18.8);
     [[-1.6, -0.9], [1.6, -0.9], [-1.6, 0.9], [1.6, 0.9]].forEach(([sx, sz]) => {
@@ -947,6 +978,7 @@
     const counter = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.82, 0.85), woodMat);
     counter.position.set(0, 0.41, -0.65); stallGroup.add(counter);
     dockGroup.add(stallGroup);
+    colliders.push({ box: true, minX: 13.95, maxX: 17.25, minZ: 17.85, maxZ: 19.75 });
 
     const boatGroup = new THREE.Group();
     boatGroup.position.set(21.2, 0.08, 19.6);
@@ -958,6 +990,28 @@
     const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 2.1), new THREE.MeshStandardMaterial({ color: 0xe6d8c3, side: THREE.DoubleSide, roughness: 0.9 }));
     sail.position.set(0.2, 1.8, 0.06); sail.rotation.y = 0.3; boatGroup.add(sail);
     worldGroup.add(boatGroup);
+
+    // South Coast Starlight Seaside Terrace (Spacious Oceanfront Deck & Open Buildable Promenade!)
+    (function buildSouthSeasideDeck() {
+      const dg = new THREE.Group();
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.22, 8.6), woodMat);
+      deck.position.set(10.2, 1.09, 34.8); deck.receiveShadow = true; deck.castShadow = true; dg.add(deck);
+      // Grounded wooden support stilts so deck edges never appear floating
+      for (const sx of [5.1, 10.2, 15.3]) for (const sz of [30.9, 34.8, 38.7]) {
+        const stilt = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.4, 8), darkWoodMat);
+        stilt.position.set(sx, -0.1, sz); dg.add(stilt);
+      }
+      for (let x = 5.0; x <= 15.4; x += 2.6) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.85, 8), darkWoodMat);
+        post.position.set(x, 1.52, 39.0); dg.add(post);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), warmWindowMat);
+        orb.position.set(x, 2.0, 39.0); dg.add(orb);
+      }
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.08, 0.08), darkWoodMat);
+      rail.position.set(10.2, 1.72, 39.0); dg.add(rail);
+      colliders.push({ box: true, minX: 4.8, maxX: 15.6, minZ: 38.82, maxZ: 39.22 });
+      worldGroup.add(dg);
+    })();
 
     // =========================================================================
     // 3 DISTINCT FISHING SPOTS ACROSS REGIONS
@@ -1009,6 +1063,7 @@
       });
       ag.add(fruitsGroup);
       regionGroups[rId].add(ag);
+      colliders.push({ x: ax, z: az, r: 0.48, region: rId });
       appleTrees.push({ id: idx, region: rId, x: ax, y: ay, z: az, group: ag, fruitsGroup, hasApples: true, regrowTimer: 0 });
     });
 
@@ -1054,6 +1109,9 @@
       loom:      { x: 1.9,  z: -44.2 },
       wardrobe:  { x: 6.4,  z: -38.4 }
     };
+    const castleRoofProps = [];
+    const castleDoors = { leftPivot: null, rightPivot: null, open: 0 };
+    const kitchenUpgradeGroups = { lv2: new THREE.Group(), lv3: new THREE.Group() };
     const kitchenRig = {
       prepPos: new THREE.Vector3(-6.4, 5.15, -38.8),
       fryPos:  new THREE.Vector3(-6.4, 5.22, -42.0),
@@ -1070,17 +1128,73 @@
       const cx = 0.0, cz = -41.8, fy = 4.24;
       const cg = new THREE.Group();
 
-      const paverGeo = new THREE.PlaneGeometry(16.5, 13.0, 26, 22);
+      const paverGeo = new THREE.PlaneGeometry(34.0, 17.5, 42, 26);
       paverGeo.rotateX(-Math.PI / 2);
       const pPos = paverGeo.attributes.position;
       for (let i = 0; i < pPos.count; i++) {
-        const wx = pPos.getX(i), wz = -29.5 + pPos.getZ(i);
-        pPos.setXYZ(i, wx, getTerrainHeight(wx, wz) + 0.03, wz);
+        const wx = -3.2 + pPos.getX(i), wz = -27.2 + pPos.getZ(i);
+        pPos.setXYZ(i, wx, Math.max(4.12, getTerrainHeight(wx, wz)) + 0.03, wz);
       }
       paverGeo.computeVertexNormals();
       const terrace = new THREE.Mesh(paverGeo, warmStoneMat);
       terrace.receiveShadow = true;
       worldGroup.add(terrace);
+
+      // Luxury Flanking Garden Lawns for spacious player building
+      const gardenLawnMat = new THREE.MeshStandardMaterial({ map: PAL.textures.grass, color: 0x76b868, roughness: 0.90 });
+      [[-14.2, -27.2, 10.6, 13.4], [8.9, -27.2, 9.2, 13.4]].forEach(([gx, gz, gw, gd]) => {
+        const lawn = new THREE.Mesh(new THREE.BoxGeometry(gw, 0.06, gd), gardenLawnMat);
+        lawn.position.set(gx, 4.17, gz);
+        lawn.receiveShadow = true;
+        worldGroup.add(lawn);
+      });
+
+      // Ornate Marble Courtyard Pillars & Golden Globes + Royal Red Entrance Carpet
+      const marbleMat = new THREE.MeshStandardMaterial({ color: 0xefe5d5, roughness: 0.55, metalness: 0.06 });
+      const velvetMat = new THREE.MeshStandardMaterial({ color: 0x9c2841, roughness: 0.86 });
+      const carpetOut = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.04, 6.4), velvetMat);
+      carpetOut.position.set(0, 4.18, -32.4); carpetOut.receiveShadow = true; worldGroup.add(carpetOut);
+      [-1.78, 1.78].forEach((rx) => {
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 6.4), goldMat);
+        trim.position.set(rx, 4.185, -32.4); worldGroup.add(trim);
+      });
+
+      [[-19.8, -18.8], [-19.8, -35.2], [13.6, -18.8], [13.6, -35.2], [-7.6, -18.8], [4.2, -18.8]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 1.15, 10), marbleMat);
+        post.position.set(px, 4.70, pz); post.castShadow = true;
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.14, 10), goldMat);
+        cap.position.set(px, 5.30, pz);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.20, 10, 8), warmWindowMat);
+        orb.position.set(px, 5.52, pz);
+        worldGroup.add(post, cap, orb);
+        colliders.push({ x: px, z: pz, r: 0.36 });
+      });
+
+      // Royal Starlight Courtyard Fountain (Centerpiece at 0, -25.4)
+      const fnt = new THREE.Group();
+      fnt.position.set(0, 4.15, -25.4);
+      const fPool = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.35, 0.56, 20), marbleMat);
+      fPool.position.y = 0.28; fPool.castShadow = true; fPool.receiveShadow = true; fnt.add(fPool);
+      const fRim = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.12, 8, 24), goldMat);
+      fRim.rotation.x = Math.PI * 0.5; fRim.position.y = 0.56; fnt.add(fRim);
+      const fWater = new THREE.Mesh(new THREE.CylinderGeometry(1.98, 1.98, 0.12, 20), new THREE.MeshStandardMaterial({
+        color: 0x4ccce0, emissive: new THREE.Color(0x1b6d8a), emissiveIntensity: 0.35, roughness: 0.18, transparent: true, opacity: 0.84
+      }));
+      fWater.position.y = 0.50; fnt.add(fWater);
+      const fStem = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.44, 1.75, 12), marbleMat);
+      fStem.position.y = 1.25; fnt.add(fStem);
+      const fBowl = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 0.42, 0.30, 16), marbleMat);
+      fBowl.position.y = 1.68; fnt.add(fBowl);
+      const fStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.30, 0), goldMat);
+      fStar.position.y = 2.48; fnt.add(fStar);
+      const dropMat = new THREE.MeshBasicMaterial({ color: 0xbef5ff, transparent: true, opacity: 0.85 });
+      for (let i = 0; i < 10; i++) {
+        const dm = new THREE.Mesh(new THREE.SphereGeometry(0.085, 7, 6), dropMat);
+        fnt.add(dm);
+        fountainDrops.push({ mesh: dm, angle: (i / 10) * Math.PI * 2, phase: i * 0.62 });
+      }
+      worldGroup.add(fnt);
+      colliders.push({ x: 0, z: -25.4, r: 2.35 });
 
       const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(16.6, 0.28, 11.2), woodMat);
       floorMesh.position.set(cx, fy - 0.14, cz); floorMesh.receiveShadow = true; cg.add(floorMesh);
@@ -1111,11 +1225,142 @@
       const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.7, 0.45), castlePlasterCut);
       lintel.position.set(0, fy + 4.35, -36.3); cg.add(lintel);
 
-      const roofFront = new THREE.Mesh(new THREE.BoxGeometry(17.4, 0.28, 6.6), castleRoofCut);
+      // Grand Castle Entrance Archway Frame & Hinged Double Oak-and-Gold Doors
+      const doorOakMat = new THREE.MeshStandardMaterial({ color: 0x6b3f28, roughness: 0.72, metalness: 0.08 });
+      const doorPanelMat = new THREE.MeshStandardMaterial({ color: 0x522e1c, roughness: 0.78 });
+      [-1.92, 1.92].forEach((jx) => {
+        const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.55, 0.62), marbleMat);
+        jamb.position.set(jx, fy + 1.77, -36.3); jamb.castShadow = true; cg.add(jamb);
+      });
+      const archBeam = new THREE.Mesh(new THREE.BoxGeometry(4.15, 0.28, 0.66), marbleMat);
+      archBeam.position.set(0, fy + 3.52, -36.3); cg.add(archBeam);
+      const archGold = new THREE.Mesh(new THREE.BoxGeometry(3.95, 0.10, 0.70), goldMat);
+      archGold.position.set(0, fy + 3.38, -36.3); cg.add(archGold);
+      const buildDoorLeaf = (side) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 1.78, fy, -36.3);
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.74, 3.34, 0.16), doorOakMat);
+        leaf.position.set(-side * 0.87, 1.67, 0); leaf.castShadow = true; pivot.add(leaf);
+        [0.82, 2.38].forEach((py) => {
+          const inset = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.05, 0.20), doorPanelMat);
+          inset.position.set(-side * 0.87, py, 0); pivot.add(inset);
+        });
+        const band = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.10, 0.22), goldMat);
+        band.position.set(-side * 0.87, 1.62, 0); pivot.add(band);
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 8, 16), goldMat);
+        handle.position.set(-side * 1.48, 1.48, 0.11); pivot.add(handle);
+        const handleIn = handle.clone(); handleIn.position.z = -0.11; pivot.add(handleIn);
+        cg.add(pivot);
+        return pivot;
+      };
+      castleDoors.leftPivot = buildDoorLeaf(-1);
+      castleDoors.rightPivot = buildDoorLeaf(1);
+
+      // Interior Side Wing Arch Door Frames (East Study & West Workshop)
+      [-8.2, 8.2].forEach((sx) => {
+        [-41.78, -39.52].forEach((sz) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.52, 3.25, 0.22), darkWoodMat);
+          post.position.set(sx, fy + 1.62, sz); cg.add(post);
+        });
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.24, 2.52), darkWoodMat);
+        topBar.position.set(sx, fy + 3.28, -40.65); cg.add(topBar);
+      });
+
+      const roofFront = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.30, 6.7), castleRoofCut);
       roofFront.position.set(0, fy + 6.4, -39.0); roofFront.rotation.x = 0.52;
-      const roofBack = new THREE.Mesh(new THREE.BoxGeometry(17.4, 0.28, 6.6), castleRoofCut);
+      const roofBack = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.30, 6.7), castleRoofCut);
       roofBack.position.set(0, fy + 6.4, -44.6); roofBack.rotation.x = -0.52;
       cg.add(roofFront, roofBack);
+
+      // Grand Royal Portico (Fluted Marble Colonnade, Gilded Arch Crest & Royal Banners)
+      const pMarble = new THREE.MeshStandardMaterial({ color: 0xf2e8d8, roughness: 0.52, metalness: 0.06 });
+      const pVelvet = new THREE.MeshStandardMaterial({ color: 0xa62642, roughness: 0.85, side: THREE.DoubleSide });
+      const porticoRoof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.38, 2.8), pMarble);
+      porticoRoof.position.set(0, fy + 4.85, -35.0); porticoRoof.castShadow = true; cg.add(porticoRoof);
+      const porticoTrim = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.16, 2.95), goldMat);
+      porticoTrim.position.set(0, fy + 5.10, -35.0); cg.add(porticoTrim);
+      const porticoGable = new THREE.Mesh(new THREE.ConeGeometry(3.4, 2.2, 4), castleRoofCut);
+      porticoGable.rotation.y = Math.PI * 0.25; porticoGable.scale.set(1.25, 1.0, 0.55);
+      porticoGable.position.set(0, fy + 6.25, -35.0); cg.add(porticoGable); castleRoofProps.push(porticoGable, porticoRoof, porticoTrim);
+      const crestGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshStandardMaterial({
+        color: 0x8beeff, emissive: new THREE.Color(0x42c2ff), emissiveIntensity: 0.72, roughness: 0.2
+      }));
+      crestGem.position.set(0, fy + 5.85, -33.75); cg.add(crestGem);
+      [-2.9, -1.95, 1.95, 2.9].forEach((px) => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.7, 12), pMarble);
+        col.position.set(px, fy + 2.35, -34.1); col.castShadow = true; cg.add(col);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.24, 12), goldMat);
+        cap.position.set(px, fy + 4.62, -34.1); cg.add(cap);
+        colliders.push({ x: px, z: -34.1, r: 0.28 });
+      });
+      [-2.45, 2.45].forEach((bx) => {
+        const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 2.4), pVelvet);
+        banner.position.set(bx, fy + 3.25, -33.82); cg.add(banner);
+        const bGold = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 2.4), goldMat);
+        bGold.position.set(bx, fy + 3.25, -33.80); cg.add(bGold);
+        const lampOrb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), warmWindowMat);
+        lampOrb.position.set(bx, fy + 1.55, -33.7); cg.add(lampOrb);
+      });
+
+      // Soaring Central Palace Bell/Clock Spire & Upper Gallery (Makes the Castle Truly Majestic!)
+      const spireGroup = new THREE.Group();
+      spireGroup.position.set(0, fy + 7.2, -41.8);
+      const upperHall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.6, 6.2), castlePlasterCut);
+      upperHall.position.y = 1.6; upperHall.castShadow = true; spireGroup.add(upperHall);
+      const upperTrim = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.22, 6.5), goldMat);
+      upperTrim.position.y = 3.45; spireGroup.add(upperTrim);
+      const roseWin = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.24, 18), warmWindowMat);
+      roseWin.rotation.x = Math.PI * 0.5; roseWin.position.set(0, 1.85, 3.12); spireGroup.add(roseWin);
+      const roseRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.10, 8, 24), goldMat);
+      roseRing.position.set(0, 1.85, 3.20); spireGroup.add(roseRing);
+      const bellTower = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.55, 4.4, 12), castlePlasterCut);
+      bellTower.position.y = 5.4; bellTower.castShadow = true; spireGroup.add(bellTower);
+      for (let j = 0; j < 8; j++) {
+        const a = (j / 8) * Math.PI * 2;
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.65, 0.10), warmWindowMat);
+        pane.position.set(Math.sin(a) * 2.32, 5.5, Math.cos(a) * 2.32); pane.rotation.y = a;
+        spireGroup.add(pane);
+      }
+      const grandSpire = new THREE.Mesh(new THREE.ConeGeometry(2.95, 6.8, 12), blueRoofMat);
+      grandSpire.position.y = 10.9; grandSpire.castShadow = true; spireGroup.add(grandSpire);
+      const spireCrown = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.14, 8, 24), goldMat);
+      spireCrown.rotation.x = Math.PI * 0.5; spireCrown.position.y = 7.62; spireGroup.add(spireCrown);
+      const spireRod = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.10, 2.4, 8), goldMat);
+      spireRod.position.y = 15.1; spireGroup.add(spireRod);
+      const spireStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), new THREE.MeshBasicMaterial({ color: 0xffe28a }));
+      spireStar.position.y = 16.4; spireGroup.add(spireStar);
+      const spireFlag = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.72, 0.06), pVelvet);
+      spireFlag.position.set(0.95, 15.5, 0); spireGroup.add(spireFlag);
+      cg.add(spireGroup); castleRoofProps.push(spireGroup);
+
+      // Flanking Royal Corner Turrets framing the Central Palace
+      [-8.3, 8.3].forEach((tx) => {
+        const tur = new THREE.Group();
+        tur.position.set(tx, fy, -36.1);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.56, 8.8, 12), castlePlasterCut);
+        shaft.position.y = 4.4; shaft.castShadow = true; tur.add(shaft);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.52, 0.22, 12), goldMat);
+        band.position.y = 8.6; tur.add(band);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.88, 4.5, 12), castleRoofCut);
+        cone.position.y = 11.0; cone.castShadow = true; tur.add(cone);
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), goldMat);
+        finial.position.y = 13.4; tur.add(finial);
+        cg.add(tur);
+        colliders.push({ x: tx, z: -36.1, r: 1.52 });
+      });
+
+      // Luxury Hall Crystal Chandelier inside the Grand Manor
+      const chand = new THREE.Group();
+      chand.position.set(0.3, fy + 4.25, -41.5);
+      chand.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.3, 8), goldMat));
+      const cRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.05, 8, 24), goldMat);
+      cRing.rotation.x = Math.PI * 0.5; cRing.position.y = -0.55; chand.add(cRing);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const cndl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), warmWindowMat);
+        cndl.position.set(Math.cos(a) * 0.95, -0.42, Math.sin(a) * 0.95); chand.add(cndl);
+      }
+      cg.add(chand);
 
       // --- AUTHENTIC 4-STATION MANOR KITCHEN (Left Wing) ---
       const brickMat = new THREE.MeshStandardMaterial({ color: 0x994f42, roughness: 0.86 });
@@ -1176,6 +1421,30 @@
       kitchenRig.servedDishSlot.add(window.ISLE_MODELS.createDish3D('dish_berry_pancake', 0.95));
       cg.add(kitchenRig.servedDishSlot);
 
+      // Kitchen Level 2 & Level 3 Gilded 3D Upgrades (visible when player upgrades the kitchen!)
+      kitchenUpgradeGroups.lv2.visible = false;
+      kitchenUpgradeGroups.lv3.visible = false;
+      const rackBar = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.08), goldMat);
+      rackBar.position.set(-3.4, fy + 2.85, -38.6); kitchenUpgradeGroups.lv2.add(rackBar);
+      [-0.75, 0, 0.75].forEach((ox) => {
+        const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.06, 12), copperMat);
+        pan.rotation.x = Math.PI * 0.5; pan.position.set(-3.4 + ox, fy + 2.52, -38.6);
+        kitchenUpgradeGroups.lv2.add(pan);
+      });
+      const kTrim1 = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.08, 1.98), goldMat);
+      kTrim1.position.set(-6.9, fy + 0.90, -38.8); kitchenUpgradeGroups.lv2.add(kTrim1);
+      const kTrim2 = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.08, 1.88), goldMat);
+      kTrim2.position.set(-6.9, fy + 0.91, -42.2); kitchenUpgradeGroups.lv2.add(kTrim2);
+      const royalArch = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.09, 8, 22, Math.PI), goldMat);
+      royalArch.position.set(-3.2, fy + 2.25, -45.5); kitchenUpgradeGroups.lv3.add(royalArch);
+      [-4.6, -1.8].forEach((cx) => {
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), new THREE.MeshBasicMaterial({ color: 0xffe488 }));
+        gem.position.set(cx, fy + 2.35, -45.5); kitchenUpgradeGroups.lv3.add(gem);
+      });
+      const islandTrim = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 1.20), goldMat);
+      islandTrim.position.set(-3.4, fy + 0.87, -38.6); kitchenUpgradeGroups.lv3.add(islandTrim);
+      cg.add(kitchenUpgradeGroups.lv2, kitchenUpgradeGroups.lv3);
+
       const kitchenLight = new THREE.PointLight(0xf5a851, 1.45, 11.0, 1.5);
       kitchenLight.position.set(-4.4, fy + 3.0, -42.2); cg.add(kitchenLight);
 
@@ -1218,6 +1487,9 @@
       colliders.push({box:true,minX:-7.7,maxX:-6.1,minZ:-39.75,maxZ:-37.82 });
       colliders.push({ box: true, minX: -5.9, maxX: -0.6, minZ: -46.6, maxZ: -44.9 });
       colliders.push({ box: true, minX: 3.8, maxX: 6.7, minZ: -45.1, maxZ: -41.7 });
+      colliders.push({ box: true, minX: 6.45, maxX: 7.75, minZ: -39.6, maxZ: -37.6 });
+      colliders.push({ box: true, minX: 0.70, maxX: 2.90, minZ: -45.95, maxZ: -44.85 });
+      colliders.push({ box: true, minX: 5.15, maxX: 6.85, minZ: -32.85, maxZ: -31.55 });
     })();
 
     // =========================================================================
@@ -1268,21 +1540,23 @@
       return { x: fx, y: fy, z: fz, orb };
     })();
 
-    // Cozy Cottages
-    function createCottage(x, z, rotY, w, d, h) {
+    // Cozy Resident Cottages across all 4 core regions (so islanders have real homes!)
+    const residentHomes = [];
+    function createCottage(x, z, rotY, w, d, h, parentGrp, customY, useRoofMat, regionId) {
       const g = new THREE.Group();
-      const y = getTerrainHeight(x, z) - 0.08;
+      const y = (typeof customY === 'number' ? customY : getTerrainHeight(x, z)) - 0.08;
       g.position.set(x, y, z);
       g.rotation.y = rotY;
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.65, d + 0.3), stoneMat);
-      plinth.position.y = 0.22; plinth.receiveShadow = true; g.add(plinth);
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 1.35, d + 0.3), stoneMat);
+      plinth.position.y = -0.12; plinth.receiveShadow = true; g.add(plinth);
       const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), plasterMat);
       body.position.y = 0.5 + h * 0.5; body.castShadow = true; body.receiveShadow = true; g.add(body);
       const roofH = h * 0.72, overhang = 0.55;
       const slopeLen = Math.hypot(w * 0.5 + overhang, roofH);
       const slopeAng = Math.atan2(roofH, w * 0.5 + overhang);
+      const rMat = useRoofMat || roofMat;
       [-1, 1].forEach((side) => {
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.18, d + overhang * 1.5), roofMat);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.18, d + overhang * 1.5), rMat);
         panel.position.set(side * (w * 0.5 + overhang) * 0.5, 0.5 + h + roofH * 0.46, 0);
         panel.rotation.z = -side * slopeAng; panel.castShadow = true; g.add(panel);
       });
@@ -1290,12 +1564,28 @@
       win.position.set(0, 0.5 + h * 0.52, d * 0.5 + 0.03); g.add(win);
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.55, 0.92), woodMat);
       door.position.set(w * 0.5 + 0.02, 0.5 + 0.78, -d * 0.22); g.add(door);
-      worldGroup.add(g);
-      colliders.push({ x, z, r: Math.max(w, d) * 0.58 });
+      const chim = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.35, 0.48), stoneMat);
+      chim.position.set(-w * 0.26, 0.5 + h + roofH * 0.65, -d * 0.22); g.add(chim);
+      (parentGrp || worldGroup).add(g);
+      const doorX = x + Math.cos(rotY) * (w * 0.5 + 1.15);
+      const doorZ = z - Math.sin(rotY) * (w * 0.5 + 1.15);
+      residentHomes.push({ region: regionId || 'region_home', x, z, doorX, doorZ });
+      colliders.push({ x, z, r: Math.max(w, d) * 0.59, region: regionId || 'region_home' });
     }
-    createCottage(-7.2, 26.2, 0.14, 3.8, 4.0, 2.6);
-    createCottage(-8.8, 1.8, 0.36, 4.2, 4.4, 2.75);
-    createCottage(6.8, -4.5, -0.42, 3.8, 4.0, 2.55);
+    // Region 1 (Home) Cottages
+    createCottage(-7.2, 26.2, 0.14, 3.8, 4.0, 2.6, worldGroup, null, roofMat, 'region_home');
+    createCottage(-8.8, 1.8, 0.36, 4.2, 4.4, 2.75, worldGroup, null, roofMat, 'region_home');
+    createCottage(6.8, -4.5, -0.42, 3.8, 4.0, 2.55, worldGroup, null, castleRoofMat, 'region_home');
+    createCottage(-11.4, 36.2, 0.25, 3.4, 3.6, 2.4, worldGroup, null, blueRoofMat, 'region_home');
+    // Region 2 (Forest Grove) Resident Cottages
+    createCottage(-21.6, 17.6, -0.45, 3.5, 3.6, 2.45, regionGroups.region_grove, null, roofMat, 'region_grove');
+    createCottage(-31.2, -6.4, 0.52, 3.4, 3.6, 2.45, regionGroups.region_grove, null, castleRoofMat, 'region_grove');
+    // Region 3 (Ancient Harbor) Seaside Resident Houses
+    createCottage(22.4, 36.2, -0.35, 3.0, 3.0, 2.35, regionGroups.region_harbor, HARBOR_ISLE.cy, blueRoofMat, 'region_harbor');
+    createCottage(33.6, 37.4, -1.15, 3.0, 3.0, 2.35, regionGroups.region_harbor, HARBOR_ISLE.cy, blueRoofMat, 'region_harbor');
+    // Region 4 (Lighthouse Ridge) Alpine Cottages
+    createCottage(24.0, -35.6, 0.45, 3.2, 3.3, 2.4, regionGroups.region_lighthouse, null, blueRoofMat, 'region_lighthouse');
+    createCottage(35.0, -31.0, -0.75, 3.2, 3.3, 2.4, regionGroups.region_lighthouse, null, castleRoofMat, 'region_lighthouse');
 
     // Sakura & Pine Trees
     function addCherryBlossomTree(x, z, scale, customY, parentGrp) {
@@ -1365,14 +1655,14 @@
 
     [
       [-5.6, 19.2, 1.18], [-6.5, 13.2, 1.1], [4.6, 14.5, 0.95],
-      [-5.5, -2.5, 1.12], [4.5, -9.2, 0.98], [-6.2, -18.5, 1.12],
-      [-8.8, -29.5, 1.08], [8.8, -29.5, 1.08]
+      [-5.5, -2.5, 1.12], [4.5, -9.2, 0.98], [-11.5, -17.0, 1.10],
+      [-21.8, -27.5, 1.12], [15.4, -27.5, 1.08]
     ].forEach(([tx, tz, ts]) => addCherryBlossomTree(tx, tz, ts));
 
     [
       [-13.5, 41.0, 1.2], [-22.5, 38.0, 1.3], [-35.5, 14.0, 1.35], [-36.5, 4.0, 1.4],
-      [-35.0, -5.0, 1.35], [-14.2, -21.0, 1.3], [-12.5, -36.0, 1.3],
-      [-11.5, -47.0, 1.35], [0, -50.5, 1.4], [11.5, -47.0, 1.35], [11.5, -35.0, 1.2]
+      [-35.0, -5.0, 1.35], [-23.4, -19.5, 1.3], [-23.6, -35.5, 1.3],
+      [-11.5, -49.5, 1.35], [0, -51.0, 1.4], [11.5, -49.5, 1.35], [18.8, -49.0, 1.2]
     ].forEach(([px, pz, ps], i) => addPineTree(px, pz, ps, i));
 
     // Street Lanterns across regions
@@ -1381,6 +1671,7 @@
       const lg = new THREE.Group();
       lg.position.set(def.x, y, def.z);
       lg.rotation.y = def.rotY || 0;
+      if (!def.isCustom) colliders.push({ x: def.x, z: def.z, r: 0.24, region: def.region || 'region_home' });
 
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.75, 0.22), woodMat);
       post.position.y = 1.35; post.castShadow = true; lg.add(post);
@@ -1529,16 +1820,7 @@
       addPearlNode(px, py, pz, rId);
     });
 
-    // Star Coins along paths
-    [[-0.4, 29.8], [1.2, 19.0], [12.0, 15.2], [-0.8, 11.2], [1.5, -3.5], [-0.4, -20.0]].forEach(([cx, cz]) => {
-      const cy = getWalkHeight(cx, cz) + 0.42;
-      const cg = new THREE.Group();
-      cg.position.set(cx, cy, cz);
-      const coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 16), goldMat);
-      coinMesh.rotation.x = Math.PI * 0.5; cg.add(coinMesh);
-      worldGroup.add(cg);
-      collectibles.push({ region: 'region_home', x: cx, y: cy, z: cz, group: cg, collected: false, respawnTimer: 0, phase: collectibles.length * 0.8 });
-    });
+    // Ground road coins intentionally removed in v8 for realistic economy (collectibles array retained for save compatibility).
 
     // =========================================================================
     // 3 PROGRESSIVE REGION EXPANSION GATES / BEACON SIGNPOSTS!
@@ -1642,12 +1924,65 @@
       } else if (kind === 'sakura') {
         group = addCherryBlossomTree(x, z, 0.92, y, worldGroup);
         ref = { group };
+      } else if (kind === 'heater') {
+        group = window.ISLE_MODELS.createHeater3D(1.0);
+        group.position.set(x, y, z);
+        worldGroup.add(group);
+        ref = { x, y, z, group, active: true };
+        heaters.push(ref);
+      } else if (kind === 'swing') {
+        group = window.ISLE_MODELS.createSwing3D(1.0);
+        group.position.set(x, y, z);
+        worldGroup.add(group);
+        ref = { x, y, z, group };
+        swings.push(ref);
+      } else if (kind === 'turret') {
+        group = window.ISLE_MODELS.createTurret3D(1.0);
+        group.position.set(x, y, z);
+        worldGroup.add(group);
+        ref = { x, y, z, group, cd: 0, active: true };
+        turrets.push(ref);
+      } else if (kind === 'observatory') {
+        group = window.ISLE_MODELS.createObservatory3D(1.0);
+        group.position.set(x, y, z);
+        worldGroup.add(group);
+        ref = { x, y, z, group, active: true };
+        observatories.push(ref);
+      } else if (kind === 'arch') {
+        group = window.ISLE_MODELS.createArch3D(1.0);
+        group.position.set(x, y, z);
+        worldGroup.add(group);
+        ref = { x, y, z, group };
       }
       if (!group) return null;
       group.rotation.y = rotY || 0;
-      const entry = { kind, x, y, z, rotY: rotY || 0, group, ref };
+      const colR = { heater: 0.72, turret: 0.68, observatory: 1.28, sprinkler: 0.42, lantern: 0.28, firework: 0.38 }[kind] || 0;
+      let col = null;
+      if (colR > 0) { col = { x, z, r: colR }; colliders.push(col); }
+      const entry = { kind, x, y, z, rotY: rotY || 0, group, ref, col, damaged: false, dmgMark: null };
       placedSandboxItems.push(entry);
       return entry;
+    }
+
+    function setSandboxDamaged(entry, isDamaged) {
+      if (!entry || !entry.group) return;
+      entry.damaged = !!isDamaged;
+      entry.group.rotation.z = entry.damaged ? 0.24 : 0;
+      if (entry.ref && typeof entry.ref.active === 'boolean') entry.ref.active = !entry.damaged;
+      if (entry.damaged && !entry.dmgMark) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: PAL.textures.lanternGlow, color: 0xff7052, transparent: true, opacity: 0.78,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        sp.scale.set(1.25, 1.25, 1);
+        sp.position.set(0, 1.35, 0);
+        entry.group.add(sp);
+        entry.dmgMark = sp;
+      } else if (!entry.damaged && entry.dmgMark) {
+        entry.group.remove(entry.dmgMark);
+        entry.dmgMark.material.dispose();
+        entry.dmgMark = null;
+      }
     }
 
     function removeNearestSandboxObject(x, z, maxDist) {
@@ -1667,6 +2002,11 @@
       stripFrom(lanterns);
       stripFrom(fireworkTubes);
       stripFrom(benches);
+      stripFrom(heaters);
+      stripFrom(swings);
+      stripFrom(turrets);
+      stripFrom(observatories);
+      if (removed.col) { const ci = colliders.indexOf(removed.col); if (ci >= 0) colliders.splice(ci, 1); }
       return removed;
     }
 
@@ -1704,13 +2044,27 @@
       sprinklerTowers,
       fireworkTubes,
       benches,
+      heaters,
+      swings,
+      turrets,
+      observatories,
+      fountainDrops,
+      residentHomes,
+      vaultPos: { x: 6.0, z: -32.2 },
       placedSandboxItems,
       placeSandboxObject,
+      setSandboxDamaged,
       removeNearestSandboxObject,
       castleStations,
       kitchenRig,
       loomRig,
       castleCutawayMats,
+      castleRoofProps,
+      castleDoors,
+      setKitchenLevel(lv) {
+        kitchenUpgradeGroups.lv2.visible = lv >= 2;
+        kitchenUpgradeGroups.lv3.visible = lv >= 3;
+      },
       boatGroup,
       rainbowGroup,
       auroraUniforms,

@@ -38,7 +38,24 @@ window.IsleIcon=(id,cat)=>{
   cold:line('M16 2V30M4 9L28 23M4 23L28 9M12 5L16 9L20 5M12 27L16 23L20 27',blue,2.6),
   mood:oval(16,16,13,13,gold)+line('M10 18Q16 26 22 18M11 11V14M21 11V14','#70432a',2.3),
   coin:oval(16,16,13,13,gold)+oval(16,16,9,9,'#d9933b')+path('M16 8L22 16L16 24L10 16Z',gold),
-  hammer:path('M6 25L19 10L23 13L10 29Z',brown)+path('M8 9L15 2L30 15L23 22Z',gold)+path('M12 12L19 5L26 11L19 18Z',red)
+  hammer:path('M6 25L19 10L23 13L10 29Z',brown)+path('M8 9L15 2L30 15L23 22Z',gold)+path('M12 12L19 5L26 11L19 18Z',red),
+  star_ingot:path('M4 21L10 11H24L28 21L20 26H8Z','#98c7e8')+path('M10 11H24L20 18H8Z','#e2f6ff')+path('M16 12L17.6 15.5L21 16L18 18.2L19 22L16 19.8L13 22L14 18.2L11 16L14.4 15.5Z',gold),
+  ice_flower:petals('#96ecff')+oval(16,15,4,4,'#fff8e6'),
+  amber_gem:oval(16,17,10,12,'#f29b38')+oval(14,14,5,6,'#ffdc82')+oval(18,19,2.5,2.5,'#7d3e14'),
+  bottle:bottle(gold)+path('M13 15H19V23H13Z','#fff2d1'),
+  treasure_map:path('M4 7L12 5L20 8L28 5V24L20 27L12 24L4 27Z','#f5dfb0')+line('M9 12Q16 17 23 13',brown,1.6)+line('M20 16L24 20M24 16L20 20',red,2),
+  dish_pudding:path('M7 22Q7 12 16 12Q25 12 25 22Z','#f7d27a')+path('M9 14Q16 9 23 14Q20 17 16 15Q12 17 9 14Z','#a65329')+oval(16,23,12,4,snow),
+  dish_pancake_tower:oval(16,22,11,4,'#d98b3a')+oval(16,18,10,4,'#e8a24c')+oval(16,14,9,4,'#f0b860')+oval(16,11,4,3,'#9e4822'),
+  dish_pasta:path('M4 16H28Q26 27 16 27T4 16',snow)+oval(16,16,11,5,'#f0d486')+oval(12,15,3,2,violet)+oval(20,16,3,2,mint),
+  dish_millefeuille:path('M5 18H27V24H5Z','#e8a956')+path('M6 14H26V18H6Z',snow)+path('M5 10H27V14H5Z','#e8a956')+oval(12,9,3,3,red)+oval(20,9,3,3,violet),
+  dish_seafood_pot:path('M5 15H27Q27 27 16 27T5 15','#c96c3b')+oval(16,15,11,4,'#f2c56b')+oval(12,14,3.5,2.5,red)+oval(20,14,3.5,2.5,blue),
+  dish_wine_fish:oval(16,18,13,6,snow)+oval(15,17,9,4,'#9e324a')+oval(19,16,3,2,gold),
+  dish_souffle:path('M8 15H24L22 26H10Z',snow)+oval(16,14,8.5,6.5,'#f7cf79')+oval(14,11,2.5,1.5,snow),
+  dish_brandy_crab:oval(16,19,13,6,gold)+oval(16,17,9,5,red)+oval(12,16,2.5,2,snow),
+  dish_cheese_tart:oval(16,19,12,7,'#e3a14b')+oval(16,17,9,5,'#fff4d4')+oval(13,16,3,3,red)+oval(19,17,3,3,violet),
+  dish_truffle_soup:path('M4 15H28Q26 27 16 27T4 15','#3d4f63')+oval(16,15,11,4,'#c2a582')+oval(16,15,4,2,violet),
+  dish_mystery:path('M4 15H28Q26 27 16 27T4 15','#4b3b5c')+oval(16,15,11,4,'#8c59b8')+oval(12,12,2.5,2.5,'#b8ff85')+oval(20,11,2,2,'#ff8cc6'),
+  bait:oval(16,17,9,9,violet)+path('M16 4L19 11L26 12L20 17L22 24L16 20L10 24L12 17L6 12L13 11Z',gold)
  }
  let art=icons[key]||icons[cat]||icons.crystal
  if(seed)art=path('M4 3H28V29H4Z','#ffedbf')+path('M4 3H28V8H4ZM4 26H28V29H4Z','#cd8856')+'<g transform="translate(6 6.5) scale(.62)">'+art+'</g>'
