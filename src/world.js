@@ -158,7 +158,9 @@
     return h;
   }
 
-  function getWalkHeight(x, z) {
+  function getWalkHeight(x,z){
+    if (Math.abs(x)>48 || Math.abs(z)>54) return window.VOYAGE.height(x,z);
+    if (Math.abs(x)<=20 && Math.abs(x)>7.5 && z>=-47.3 && z<=-36) return 4.24;
     // Prevent walking into locked regions even via shallow stream edges
     if (!regionFlags.region_grove && x < -15.6) return -1.5;
     if (!regionFlags.region_lighthouse && x > 15.5 && z < -18.0) return -1.5;
@@ -245,7 +247,7 @@
         }
 
         void main() {
-          vec3 dir = normalize(vWorldPos);
+          vec3 dir = normalize(vWorldPos-cameraPosition);
           float h = clamp(dir.y, -0.1, 1.0);
           vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.26, h));
           col = mix(col, uTopColor, smoothstep(0.22, 0.74, h));
@@ -270,6 +272,7 @@
             }
           }
           gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
         }
       `
     });
@@ -314,6 +317,7 @@
           vec3 col = mix(c1, c2, 0.5 + 0.5 * sin(vUv.x * 9.0 - uTime * 0.7));
           float a = vert * (0.35 + 0.65 * wave) * uAlpha * smoothstep(0.0, 0.12, vUv.x) * (1.0 - smoothstep(0.88, 1.0, vUv.x));
           gl_FragColor = vec4(col, a * 0.48);
+          #include <colorspace_fragment>
         }
       `
     });
@@ -432,7 +436,7 @@
           float waveCrest = smoothstep(0.65, 0.88, n1 * 0.6 + n2 * 0.4);
           baseCol += vec3(0.08, 0.15, 0.17) * waveCrest * (1.0 - uNightMix * 0.35);
 
-          float sunLane = exp(-pow((vWorldPos.x - 22.0) * 0.045, 2.0)) * smoothstep(10.0, -75.0, vWorldPos.z);
+          float sunLane = exp(-pow((vWorldPos.x - 22.0) * 0.045, 2.0)) * (1.0-smoothstep(-75.0,10.0,vWorldPos.z));
           float shimmer = smoothstep(0.38, 0.86, vnoise(vec2(vWorldPos.x * 0.45, vWorldPos.z * 1.7 - uTime * 0.9)));
           baseCol = mix(baseCol, uSunset, sunLane * (0.20 + 0.28 * shimmer) * (1.0 - uNightMix * 0.75));
 
@@ -446,6 +450,7 @@
           float dist = length(vWorldPos.xz);
           finalCol = mix(finalCol, uHaze, smoothstep(130.0, 248.0, dist) * 0.82);
           gl_FragColor = vec4(finalCol, 0.95);
+          #include <colorspace_fragment>
         }
       `
     });
@@ -1091,10 +1096,11 @@
 
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(16.6, 5.2, 0.45), plasterMat);
       backWall.position.set(0, fy + 2.6, -47.2); backWall.castShadow = true; cg.add(backWall);
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 11.2), plasterMat);
-      leftWall.position.set(-8.2, fy + 2.6, cz); leftWall.castShadow = true; cg.add(leftWall);
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 11.2), plasterMat);
-      rightWall.position.set(8.2, fy + 2.6, cz); rightWall.castShadow = true; cg.add(rightWall);
+      for(const x of [-8.2,8.2])for(const [z,w] of [[-44.5,5.4],[-37.85,3.3]]){
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(.4,5.2,w),plasterMat);
+        wall.position.set(x,fy+2.6,z);cg.add(wall);
+        colliders.push({box:true,minX:x-.2,maxX:x+.2,minZ:z-w/2,maxZ:z+w/2});
+      }
 
       [-5.1, 5.1].forEach((wx) => {
         const fw = new THREE.Mesh(new THREE.BoxGeometry(6.3, 5.2, 0.45), castlePlasterCut);
@@ -1116,7 +1122,7 @@
       const copperMat = new THREE.MeshStandardMaterial({ color: 0xcf753e, roughness: 0.36, metalness: 0.56 });
 
       // Station 1: Prep Cutting Counter + Flour Sack + Egg Basket + Veggie Crate (x=-6.8, z=-38.8)
-      const prepCounter = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.88, 2.5), woodMat);
+      const prepCounter = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.88, 1.9), woodMat);
       prepCounter.position.set(-6.9, fy + 0.44, -38.8); prepCounter.castShadow = true; cg.add(prepCounter);
       const board = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.92), new THREE.MeshStandardMaterial({ color: 0xd9b786, roughness: 0.78 }));
       board.position.set(-6.75, fy + 0.91, -38.8); cg.add(board);
@@ -1126,7 +1132,7 @@
       eggProp.position.set(-6.8, fy + 0.98, -39.65); cg.add(eggProp);
 
       // Station 2: Iron Skillet Frying Range (x=-6.9, z=-42.2)
-      const fryRange = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.90, 2.3), brickMat);
+      const fryRange = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.90, 1.8), brickMat);
       fryRange.position.set(-6.9, fy + 0.45, -42.2); fryRange.castShadow = true; cg.add(fryRange);
       const skillet = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.12, 16), ironMat);
       skillet.position.set(-6.75, fy + 0.98, -42.0); cg.add(skillet);
@@ -1164,9 +1170,9 @@
       chimneyEmitters.push(chimPos);
 
       // Center Serving Island Counter
-      const serveIsland = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.86, 1.1), woodMat);
-      serveIsland.position.set(-3.4, fy + 0.43, -40.2); serveIsland.castShadow = true; cg.add(serveIsland);
-      kitchenRig.servedDishSlot.position.set(-3.4, fy + 0.88, -40.2);
+      const serveIsland = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.86, 1.1), woodMat);
+      serveIsland.position.set(-3.4, fy + 0.43, -38.6); serveIsland.castShadow = true; cg.add(serveIsland);colliders.push({box:true,minX:-4.38,maxX:-2.42,minZ:-39.15,maxZ:-38.05});
+      kitchenRig.servedDishSlot.position.set(-3.4, fy + 0.88, -38.6);
       kitchenRig.servedDishSlot.add(window.ISLE_MODELS.createDish3D('dish_berry_pancake', 0.95));
       cg.add(kitchenRig.servedDishSlot);
 
@@ -1205,11 +1211,11 @@
       worldGroup.add(cg);
 
       colliders.push({ box: true, minX: -8.6, maxX: 8.6, minZ: -47.7, maxZ: -46.8 });
-      colliders.push({ box: true, minX: -8.6, maxX: -7.8, minZ: -47.5, maxZ: -36.0 });
-      colliders.push({ box: true, minX: 7.8, maxX: 8.6, minZ: -47.5, maxZ: -36.0 });
+
       colliders.push({ box: true, minX: -8.6, maxX: -1.85, minZ: -36.7, maxZ: -35.9 });
       colliders.push({ box: true, minX: 1.85, maxX: 8.6, minZ: -36.7, maxZ: -35.9 });
-      colliders.push({ box: true, minX: -7.7, maxX: -6.1, minZ: -43.5, maxZ: -37.5 });
+      colliders.push({ box: true, minX: -7.7, maxX: -6.1, minZ:-43.1,maxZ:-41.3 });
+      colliders.push({box:true,minX:-7.7,maxX:-6.1,minZ:-39.75,maxZ:-37.82 });
       colliders.push({ box: true, minX: -5.9, maxX: -0.6, minZ: -46.6, maxZ: -44.9 });
       colliders.push({ box: true, minX: 3.8, maxX: 6.7, minZ: -45.1, maxZ: -41.7 });
     })();
@@ -1653,7 +1659,7 @@
       }
       if (bestIdx < 0) return null;
       const removed = placedSandboxItems.splice(bestIdx, 1)[0];
-      worldGroup.remove(removed.group);
+      removed.group.removeFromParent();
       if (removed.ref && removed.ref.poolMesh) worldGroup.remove(removed.ref.poolMesh);
       const stripFrom = (arr) => { const idx = arr.indexOf(removed.ref); if (idx >= 0) arr.splice(idx, 1); };
       stripFrom(farmPlots);

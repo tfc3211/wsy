@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>扬扬公主的灯火海岛 · 星灯庄园与群岛探索版</title>
+  <title>灯火海岛 · 写给扬扬的冬日来信</title>
+  <meta name="color-scheme" content="only light">
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -457,6 +458,7 @@
     }
   </style>
 </head>
+<link rel="stylesheet" href="./src/winter.css?v=6.0">
 <body>
   <canvas id="game-canvas"></canvas>
   <div id="world-tag-layer"></div>
@@ -464,33 +466,15 @@
 
   <!-- Title Card -->
   <div id="title-overlay">
-    <div class="title-card">
-      <div class="badge-sub">🏝️ 3D 经营探索沙盒 · 体系完整进化版</div>
-      <h1>扬扬公主的灯火海岛</h1>
-      <p class="title-desc">经营旱地与水田牧场、在真实四灶厨房掌勺、收集奇鱼点亮皇家水族馆、招募佣人与萌宠，达成成就逐步揭开群岛版图！</p>
-      <div class="feature-tags">
-        <span>🌾 旱地/水田/花圃/畜牧</span>
-        <span>🍳 真实四灶厨房</span>
-        <span>🐟 昼夜垂钓&水族馆</span>
-        <span>👥 招募佣人&买萌宠</span>
-        <span>🍻 夜晚海风酒馆</span>
-        <span>🗺️ 成就解锁新区域</span>
-      </div>
-      <button id="btn-start" class="btn-primary">▶ 开启海岛生活</button>
-      <div class="controls-mini">
-        <span><kbd>WASD</kbd>移动</span>
-        <span><kbd>Shift</kbd>冲刺</span>
-        <span><kbd>E</kbd>交互</span>
-        <span><kbd>J</kbd>手账图鉴</span>
-        <span><kbd>M</kbd>版图扩建</span>
-        <span><kbd>B</kbd>背包</span>
-        <span><kbd>F</kbd>建造</span>
-      </div>
-    </div>
+    <main class="cover"><small>✧　L A N T E R N　I S L E　✧</small>
+      <h1>灯火海岛</h1><p>写给扬扬的冬日来信</p>
+      <button id="btn-start" disabled>正在靠岸…</button>
+      <footer>第五卷　 /　雪夜的回信</footer></main>
   </div>
 
   <!-- HUD -->
   <div id="hud" class="hidden">
+    <aside id="vitals"></aside><nav id="ribbon"></nav><div id="dock5"></div><div id="hint5"></div>
     <div id="hud-top-left">
       <div class="hud-pill stats-card">
         <div class="top-stat-head">
@@ -555,7 +539,7 @@
       <div id="touch-joy"><div id="touch-knob"></div></div>
       <div id="hud-emotes">
         <button id="btn-guide" class="icon-btn">🧭 引路</button>
-        <button id="btn-dash" class="icon-btn">💨 冲刺</button>
+        <button id="btn-dash" class="icon-btn">瞬步 V</button>
         <button id="btn-jump" class="icon-btn">✨ 跳跃</button>
         <button id="btn-mount" class="icon-btn">🦊 骑宠</button>
         <button id="btn-firework" class="icon-btn">🎆 礼花</button>
@@ -587,7 +571,7 @@
       <span>🔨 家园设施建造（点击地面或按 E 放置）</span>
       <div class="dock-actions">
         <button id="btn-build-rot" class="dock-close">🔄 旋转 [R]</button>
-        <button id="btn-build-del" class="dock-close">🗑️ 拆除退全款 [X]</button>
+        <button id="btn-build-del" class="dock-close">🗑️ 拆除回收 70% [X]</button>
         <button id="build-dock-close" class="dock-close">✕ 关闭</button>
       </div>
     </div>
@@ -607,7 +591,7 @@
   <div id="cook-qte-hud" class="hidden">
     <div id="cook-qte-title" style="font-size:13.5px;font-weight:900;color:#ffd988;">🔥 掌握火候 · 黄金区出锅享三星双倍 ×2！</div>
     <div class="qte-track">
-      <div id="cook-qte-zone" class="qte-zone">✨ 黄金火候 ×2 🔥</div>
+      <div id="cook-qte-zone" class="qte-zone">最佳</div>
       <div id="cook-qte-needle" class="qte-needle"></div>
     </div>
     <button id="cook-qte-btn" class="btn-primary" style="padding:9px 18px;font-size:14px;">⚡ 完美出锅！[Space / 点击]</button>
@@ -624,6 +608,7 @@
 
   <!-- UNIVERSAL RICH MODAL -->
   <div id="universal-modal" class="modal-backdrop hidden">
+
     <div class="dialog-box">
       <div class="dialog-head">
         <h3 id="modal-title"></h3>
@@ -641,12 +626,21 @@
     <div id="sleep-summary-box"></div>
   </div>
 
-  <script src="./vendor/three.min.js"></script>
-  <script src="./src/palette.js"></script>
-  <script src="./src/models3d.js"></script>
-  <script src="./src/audio.js"></script>
-  <script src="./src/world.js"></script>
-  <script src="./src/princess.js"></script>
-  <script src="./src/game.js"></script>
+  <div id="talk5" hidden></div><div id="fade5" hidden></div>
+  <script>window.addEventListener('error', e=>{const b=document.getElementById('btn-start');if(b?.disabled)b.innerText="载入失败，请检查文件与 WebGL";})</script>
+  <script src="./vendor/three.min.js?v=6.0"></script>
+  <script src="./src/palette.js?v=6.0"></script>
+  <script src="./src/models3d.js?v=6.0"></script>
+  <script src="./src/audio.js?v=6.0"></script>
+  <script src="./src/world.js?v=6.0"></script>
+  <script src="./src/princess.js?v=6.0"></script>
+  <script src="./src/voyage.js?v=6.0"></script>
+  <script src="./src/save.js?v=6.0"></script>
+  <script src="./src/armory.js?v=6.0.1"></script>
+  <script src="./src/islanders.js?v=6.0"></script>
+  <script src="./src/icons.js?v=6.0"></script>
+  <script src="./src/watch.js?v=6.0"></script>
+  <script src="./src/life.js?v=6.0"></script>
+  <script src="./src/game.js?v=6.0"></script>
 </body>
 </html>

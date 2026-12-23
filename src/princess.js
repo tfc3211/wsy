@@ -621,6 +621,9 @@
     }
 
     function update(dt, time, speedRatio, turnRate, oilRatio, isDaytime) {
+      bodyPivot.position.set(0,0,0);
+      for(const limb of [leftArm,rightArm,leftLeg,rightLeg])limb.rotation.set(0,0,0);
+      for(const t of hairTails)t.rotation.x=.14;
       bodyPivot.rotation.set(0, 0, 0);
       headGroup.rotation.set(0, 0, 0);
       shadowDisc.visible = poseMode !== 'sleeping' && poseMode !== 'riding';
@@ -691,7 +694,7 @@
 
       let jumpY = 0;
       if (speedRatio > 0.03) {
-        const freq = 9.6 + speedRatio * 4.2;
+        const freq = root.userData.sprint ? 18.6 : 7 + speedRatio * 3.5;
         walkCycle += dt * freq;
         bodyPivot.position.y = Math.abs(Math.sin(walkCycle)) * 0.075 * speedRatio;
         bodyPivot.rotation.z = Math.sin(walkCycle) * 0.05 * speedRatio;
@@ -710,7 +713,7 @@
         const curStep = Math.floor(walkCycle / Math.PI);
         if (curStep !== stepSoundPhase) {
           stepSoundPhase = curStep;
-          if (window.COZY_AUDIO) window.COZY_AUDIO.playStep(1.0);
+          if (window.COZY_AUDIO && !root.userData.air) window.COZY_AUDIO.playStep(root.userData.sprint?1.18:0.94);
         }
       } else {
         bodyPivot.position.y = Math.sin(time * 2.2) * 0.018;
@@ -783,6 +786,7 @@
     }
 
     return {
+      rig:{bodyPivot,leftArm,rightArm,leftLeg,rightLeg,hairTails,capelet,headGroup,lanternPivot},
       root,
       setOutfit,
       getOutfitIndex: () => outfitIdx,
@@ -868,6 +872,18 @@
       hat.rotation.x = -0.08;
       g.add(hat);
     }
+    const neck=new THREE.Group();neck.position.y=.81;g.add(neck);
+    for(const o of [...g.children])if(o!==neck && o.position.y>.8){neck.add(o);o.position.y-=.81}
+    const arms=[],legs=[];
+    for(const s of [-1,1]){
+      const a=new THREE.Group();a.position.set(.217*s,.726,0);
+      const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.084,.069,.29,9),coatMat);
+      sleeve.position.y=-.135;const palm=new THREE.Mesh(new THREE.SphereGeometry(.075,9,7),skinMat);
+      palm.position.y=-.299;a.add(sleeve,palm);g.add(a);arms.push(a);
+      const foot=new THREE.Mesh(new THREE.SphereGeometry(.099,10,7),hairMat);
+      foot.position.set(s*.135,.085,.074);foot.scale.z=1.44;legs.push(foot);g.add(foot)
+    }
+    g.userData.rig={arms,neck,legs};
     return g;
   }
 
@@ -1055,5 +1071,5 @@
     return pets;
   }
 
-  window.ISLE_PRINCESS = { createPrincess, createVillagers, createServants, createPets };
+  window.ISLE_PRINCESS = { buildChibiPerson, createPrincess, createVillagers, createServants, createPets };
 })();

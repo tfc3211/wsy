@@ -1,20 +1,15 @@
-// src/game.js — Complete Cozy & Addictive Island Life-Sim Engine (v3):
-// - Vibrant Storybook Visuals & Cool Colorful VFX (Zero Overexposed Pure-White Glare!)
-// - 4 Progressive Expandable Core Regions (Unlocked by Achievements + Materials) + Future Horizon Update Teasers
-// - Authentic 4-Station Manor Kitchen (🔪Prep Board, 🍳Iron Skillet, 🍲Copper Stockpot, 🔥Brick Oven) with Auto-Prep & Fire QTE
-// - 3 Distinct Farming Soil Zones (🌱旱地菜畦 / 💧清泉水田 / 🌸香草花圃) + 🐔Chicken Coop + 🐄Dairy Barn + 🌙Night Spirit Mushrooms
-// - 8 Fish Species with Clear Day/Night Habits, Rod Upgrade, Culinary Uses & 🏛️Royal Aquarium 3D Swimming Exhibition
-// - 🍻Seaside Night Tavern (18:00-05:00 1.5x Night Market Dining), 👥4 Autonomous Working Servants, 🐾4 Purchasable 3D Pets
-// - 5-Chapter Main Storyline with 3D Golden Stardust Pathfinder + 12 Achievements + 5-Tab Illustrated Island Handbook!
+// Lantern Isle · Winter letters. Runtime and legacy island systems.
 (function () {
   const PAL = window.ISLE_PALETTE;
   const MODELS = window.ISLE_MODELS;
   const AUDIO = window.COZY_AUDIO;
-  const SAVE_KEY = 'yangyang_lantern_isle_v3_complete';
+  
+  let life;
+  
 
   const canvas = document.getElementById('game-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -22,7 +17,7 @@
     renderer.outputEncoding = THREE.sRGBEncoding;
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96; // Vibrant & bright without clipping highlights into glaring white!
+  renderer.toneMappingExposure = 1.18; // Vibrant & bright without clipping highlights into glaring white!
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -105,8 +100,8 @@
     herb:    { name: '迷迭香草',   icon: '🌿', cat: 'crop', sell: 14, color: 0x55ab68, source: '香草花圃种植 / 港务商行可购', useText: '烹饪《月光虾仁滑蛋》《迷迭香煎鲷鱼排》增香调味' },
     tulip:   { name: '星夜郁金香', icon: '🌷', cat: 'crop', sell: 25, mood: 25, color: 0xeb68a8, source: '森语农庄·香草花圃种植', useText: '高价花艺订单交付与市集出售' },
     apple:   { name: '红富士苹果', icon: '🍎', cat: 'crop', sell: 10, hunger: 16, mood: 10, energy: 14, color: 0xe03e3e, source: '果树摇果采摘', useText: '烘焙《蜜糖苹果酥派》或直接食用回复体力' },
-    egg:     { name: '新鲜鸡蛋',   icon: '🥚', cat: 'crop', sell: 12, hunger: 12, energy: 10, color: 0xebd4b2, source: '家园咕咕鸡舍每日产出（喂小麦立即加产）', useText: '烹饪《番茄滑蛋》《虾仁滑蛋》及所有烘焙糕点必备！' },
-    milk:    { name: '鲜牛奶',     icon: '🥛', cat: 'crop', sell: 15, buy: 12, hunger: 16, mood: 10, energy: 16, color: 0xebe4d8, source: '森语牧场奶牛棚每日产出 / 港务商行可购', useText: '熬《奶油南瓜浓汤》、烘焙松饼焗饭、打制《香浓黄油》' },
+    egg:     { name: '新鲜鸡蛋',   icon: '🥚', cat: 'crop', sell: 12, hunger: 12, energy: 10, color: 0xebd4b2, source: '家园咕咕鸡舍每日产出（喂小麦加快产出）', useText: '烹饪《番茄滑蛋》《虾仁滑蛋》及所有烘焙糕点必备！' },
+    milk:    { name: '鲜牛奶',     icon: '🥛', cat: 'crop', sell: 15, buy: 32, hunger: 16, mood: 10, energy: 16, color: 0xebe4d8, source: '森语牧场奶牛棚每日产出 / 港务商行可购', useText: '熬《奶油南瓜浓汤》、烘焙松饼焗饭、打制《香浓黄油》' },
     flour:   { name: '麦香面粉',   icon: '🥣', cat: 'crop', sell: 14, color: 0xd9be96, source: '庄园厨房【切配台】由金穗小麦磨制（做菜自动磨）', useText: '石窑烘焙酥派、奶香松饼的核心面点原料' },
     butter:  { name: '香浓黄油',   icon: '🧈', cat: 'crop', sell: 20, color: 0xf0c954, source: '庄园厨房【切配台】由鲜牛奶打制（做菜自动打）', useText: '铁锅香煎鱼排与西式烘焙增香油脂' },
 
@@ -331,7 +326,7 @@
     },
     {
       id: 5,
-      title: '第五章：重燃星灯（基础版终章）',
+      title: '第五章：重燃星灯（群岛篇）',
       rewardCoins: 500, rewardItems: { pearl: 3, crystal: 4 },
       steps: [
         { label: '扩建【暮光矿脉与观星灯塔】', cur: (s) => s.regions.region_lighthouse ? 1 : 0, target: 1, guide: { x: 7.8, z: -15.6, name: '北境灯塔长桥栈口' } },
@@ -467,26 +462,29 @@
 
   function saveProgress() {
     try {
+      const pending={...state.bag};let cash=state.coins;
+      for(const drop of lootDrops)if(drop.type==='coins')cash+=drop.qty;else pending[drop.type]=(pending[drop.type]||0)+drop.qty;
+      if(life)life.safeBag(pending);
       const customList = world.placedSandboxItems.map((p) => ({ kind: p.kind, x: p.x, z: p.z, rotY: p.rotY }));
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
+      IsleSave.put({
+        winter:life?.snapshot(),
         day: state.day, clockMinutes: state.clockMinutes,
         level: state.level, xp: state.xp, xpNext: state.xpNext,
-        coins: state.coins, flasks: state.flasks, fireflies: state.fireflies,
+        coins: cash, flasks: state.flasks, fireflies: state.fireflies,
         rodUpgraded: state.rodUpgraded, lighthouseRestored: state.lighthouseRestored,
         chapterIdx: state.chapterIdx, allChaptersDone: state.allChaptersDone,
         regions: state.regions, unlockedAchievements: state.unlockedAchievements,
         aquariumFish: state.aquariumFish, ownedPets: state.ownedPets, activePetId: state.activePetId,
         hiredServants: state.hiredServants, unlockedOutfits: state.unlockedOutfits,
-        currentOutfit: princess.getOutfitIndex(), stats: state.stats, bag: state.bag, customList
-      }));
-    } catch (e) { /* sandbox safe */ }
+        currentOutfit: princess.getOutfitIndex(), stats: state.stats, bag: pending, customList
+      });
+    } catch(e){ if(life)life.saveFailed=true; }
   }
 
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return;
-      const d = JSON.parse(raw);
+      const d=IsleSave.load();if(!d)return;
+      state.winter=d.winter;
       if (d.day) state.day = d.day;
       if (typeof d.clockMinutes === 'number') state.clockMinutes = d.clockMinutes;
       if (d.level) state.level = d.level;
@@ -528,7 +526,7 @@
     return h >= 18.0 || h < 6.0;
   }
   function isSousChefHired() {
-    return state.hiredServants.includes('srv_chef');
+    return life?.watch.hasChef();
   }
   function hasSpeedPerk() {
     const o = princess.getOutfitIndex();
@@ -752,7 +750,7 @@
       }
     }
     if (!target) {
-      showToast('🌟 当前章节目标已全部达成，请点击左上角领取奖励！');
+      showToast('打开旅程领取奖励');
       return;
     }
     state.guideTarget = target;
@@ -818,7 +816,7 @@
     document.getElementById('ach-badge').textContent = `🏆 成就 ${state.unlockedAchievements.length}/${ACHIEVEMENTS.length}`;
     if (state.allChaptersDone || state.chapterIdx >= STORY_CHAPTERS.length) {
       elChapterTitle.textContent = '👑 星灯群岛领主 · 自由经营期';
-      elQuestSteps.innerHTML = `<div class="quest-step-item done"><span>✨ 基础版五大主线章节圆满完成！可继续集齐水族馆8种奇鱼、12项成就与扩建庄园</span></div>`;
+      elQuestSteps.innerHTML = `<div class="quest-step-item done"><span>✨ 海岛经营篇完成！可继续集齐水族馆8种奇鱼、12项成就与扩建庄园</span></div>`;
       elBtnClaimChapter.classList.add('hidden');
       return;
     }
@@ -848,7 +846,7 @@
 
   elBtnClaimChapter.onclick = () => {
     const ch = STORY_CHAPTERS[state.chapterIdx];
-    if (!ch) return;
+    if (!ch||ch.steps.some(s=>s.cur(state)<s.target)) return;
     state.coins += ch.rewardCoins;
     const itemTexts = [];
     if (ch.rewardItems) {
@@ -881,6 +879,7 @@
   function triggerPetalDash() {
     if (state.mode === 'building') { closeAllDocks(); state.mode = 'play'; }
     if (state.mode !== 'play' || state.dashCooldown > 0) return;
+    if(!life.canMove(12)||state.mounted)return; life.rise();state.energy-=12;
     state.dashTimer = 0.24;
     state.dashCooldown = 0.62;
     state.dashDirX = Math.sin(state.yaw);
@@ -895,20 +894,21 @@
     if (state.mode === 'fishing') { reelFishing(); return; }
     if (state.mode === 'building') { closeAllDocks(); state.mode = 'play'; }
     if (state.mode !== 'play') return;
-    if (state.pyOff <= 0.05) {
-      state.pyVel = 7.2;
-      state.pyOff = 0.06;
-      princess.triggerAction('jump', 0.52);
-      AUDIO.playBoing();
-      spawnBurst(state.px, state.py + 0.12, state.pz, 0xffd685, 6, 0.55);
-    }
+    if(state.jumps>=2||!life.canMove(5)||state.mounted)return;
+    life.rise();state.energy-=5;state.jumps++;
+    state.pyVel=state.jumps===1?7.2:6.6;state.pyOff=Math.max(.06,state.pyOff);
+    if(state.jumps===2)state.flip=.57;
+    else princess.triggerAction('jump',.52);
+    AUDIO.playBoing();spawnBurst(state.px,state.py+state.pyOff,state.pz,0xffd685,7,.55);
   }
 
   const elBtnMount = document.getElementById('btn-mount');
   function toggleFoxMount(forceVal) {
     if (state.mode === 'building') { closeAllDocks(); state.mode = 'play'; }
     if (state.mode !== 'play') return;
-    if (!state.ownedPets.includes('fox')) {
+    life.rise();
+    if(life.watch.wet)return;
+    if (!state.mounted && !state.ownedPets.includes('fox') && !life.rented()) {
       showToast('🦊 请先找萌宠小栈【培育师·团团】领养赤焰灵狐·糖糖即可骑乘！');
       triggerQuestGuide({ x: 4.8, z: 22.8, name: '培育师·团团（萌宠小栈）' });
       return;
@@ -916,7 +916,7 @@
     const foxPet = pets.find((p) => p.id === 'fox');
     const next = typeof forceVal === 'boolean' ? forceVal : !state.mounted;
     state.mounted = next;
-    if (next) state.activePetId = 'fox';
+    if(next && state.ownedPets.includes('fox'))state.activePetId='fox';
     elBtnMount.classList.toggle('active-toggle', state.mounted);
     if (state.mounted) {
       foxPet.x = state.px; foxPet.z = state.pz;
@@ -943,7 +943,7 @@
   const elModalBody = document.getElementById('modal-body');
 
   function openModal(title, tabs, activeTabId, renderBodyFn) {
-    closeAllDocks();
+    life?.rise();closeAllDocks();
     state.mode = 'modal';
     keys.clear();
     elModalTitle.innerHTML = title;
@@ -962,6 +962,7 @@
     }
     elModalBody.innerHTML = '';
     renderBodyFn(elModalBody, activeTabId);
+    life?.tidy(elModalBody,elModalTitle);elModalBody.scrollTop=0;
     elModal.classList.remove('hidden');
   }
   function closeModal() {
@@ -984,6 +985,7 @@
   }
 
   function unlockRegionNow(regionId) {
+    if(life.watch.fighting)return showToast('守住南岸后再开工吧');
     const rDef = REGION_DEFS.find((r) => r.id === regionId);
     if (!rDef || state.regions[regionId]) return;
     if (!canUnlockRegion(rDef)) {
@@ -1019,7 +1021,7 @@
   }
 
   function openRegionMapModal() {
-    openModal(`🗺️ 星灯群岛版图规划 · 当前已达成 🏆${state.unlockedAchievements.length}项成就`, null, null, (body) => {
+    openModal('海图　·　'+state.unlockedAchievements.length+' 枚勋章',null,null,(body)=>{life.chart(body);if(life.watch.fighting||life.watch.wet)return;
       const grid = document.createElement('div');
       grid.className = 'card-grid';
 
@@ -1079,25 +1081,7 @@
         grid.appendChild(card);
       });
 
-      // Future expansion teaser cards!
-      FUTURE_REGIONS.forEach((fr) => {
-        const card = document.createElement('div');
-        card.className = 'info-card locked-card';
-        card.innerHTML = `
-          <div>
-            <div class="ic-top">
-              <span class="ic-emoji">${fr.icon}</span>
-              <div>
-                <div class="ic-title">${fr.name}</div>
-                <span class="ic-tag">🌫️ 远海迷雾海域 · 敬请期待</span>
-              </div>
-            </div>
-            <div class="ic-desc" style="margin-top:7px;">${fr.desc}</div>
-          </div>
-          <button class="card-btn secondary" disabled>🔒 预留扩展版图（后续版本开放）</button>
-        `;
-        grid.appendChild(card);
-      });
+
 
       body.appendChild(grid);
     });
@@ -1151,7 +1135,7 @@
       { id: 'bake', label: '🔥 石窑烘焙' },
       { id: 'prep', label: '🔪 案板备料加工' }
     ];
-    openModal('🍳 庄园四灶料理厨房 · 真实食材配比（小麦/鲜奶可自动备料）', tabs, defaultTab || 'all', (body, tabId) => {
+    openModal('庄园厨房', tabs, defaultTab||'all',(body,tabId)=>{
       const grid = document.createElement('div');
       grid.className = 'card-grid';
 
@@ -1185,14 +1169,7 @@
           const btn = document.createElement('button');
           btn.className = 'card-btn';
           btn.disabled = haveIn < 1;
-          btn.textContent = `🔪 立即加工 1 份${outIt.name}`;
-          btn.onclick = () => {
-            state.bag[pr.inId]--;
-            addItem(pr.out, 1);
-            AUDIO.playChop();
-            saveProgress();
-            openKitchenModal('prep');
-          };
+          btn.textContent='加工 · 4 秒';btn.onclick=()=>life.prep(pr);
           card.lastElementChild.appendChild(btn);
           grid.appendChild(card);
         });
@@ -1217,9 +1194,7 @@
               </div>
             </div>
             <div class="ic-desc" style="margin-top:6px;">
-              ${rec.logicDesc}<br/>
-              <span style="color:#9ef2c4;">食用效果：${dish.buffName}</span><br/>
-              <span style="color:#ffd88a;">市集售 💰${dish.sell} ｜ 🌙酒馆夜市售 💰${nightPrice}</span>
+              ${rec.logicDesc} · ${dish.buffName}<br>夜市价 ${nightPrice}
             </div>
           </div>
           <div>
@@ -1231,7 +1206,7 @@
         const btn = document.createElement('button');
         btn.className = 'card-btn';
         btn.disabled = !check.ok;
-        btn.textContent = check.ok ? `${stMeta.icon} 备菜并下锅烹饪` : '缺少所需食材';
+        btn.textContent=check.ok?'开火 · '+life.duration(rec)+' 秒':'食材不足';
         btn.onclick = () => beginLive3DCooking(rec);
         card.lastElementChild.appendChild(btn);
         grid.appendChild(card);
@@ -1241,7 +1216,8 @@
   }
 
   function beginLive3DCooking(rec) {
-    // Consume ingredients (with seamless auto-prep of wheat->flour or milk->butter!)
+    if(state.mode!=='modal'||!checkRecipeIngredients(rec).ok)return;
+    life.reserve(rec);
     for (const [k, need] of Object.entries(rec.req || {})) state.bag[k] -= need;
     if (rec.autoFlour) {
       if ((state.bag.flour || 0) >= rec.autoFlour) state.bag.flour -= rec.autoFlour;
@@ -1254,7 +1230,7 @@
 
     closeModal();
     state.mode = 'cooking_3d';
-
+    life.beginCook(rec);saveProgress();
     // Position Yangyang in front of the exact matching 3D Kitchen Station!
     let targetPos = world.kitchenRig.fryPos;
     if (rec.station === 'fry') {
@@ -1284,6 +1260,7 @@
     const handStart = new THREE.Vector3(state.px, state.py + 1.05, state.pz);
     rec.tossModels.forEach((mId, idx) => {
       setTimeout(() => {
+        if(!cookLive.active||cookLive.rec!==rec)return;
         princess.triggerAction('cheer', 0.42);
         AUDIO.playChop();
         launch3DPropArc(mId, handStart, cookLive.stationTarget, 0.44, 1.25, () => {
@@ -1295,7 +1272,7 @@
     });
 
     setTimeout(() => {
-      if (state.mode !== 'cooking_3d') return;
+      if (state.mode !== 'cooking_3d'||cookLive.rec!==rec) return;
       cookLive.phase = 'stirring'; cookLive.timer = 0;
       princess.setPoseMode('cooking_stir');
       elCookQteHud.classList.remove('hidden');
@@ -1304,15 +1281,15 @@
 
   function finishLive3DCooking() {
     if (state.mode !== 'cooking_3d' || cookLive.phase !== 'stirring') return;
-    elCookQteHud.classList.add('hidden');
+    if(!life.serve())return;elCookQteHud.classList.add('hidden');
     cookLive.phase = 'done';
 
-    const isPerfect = cookLive.needlePos >= cookLive.zoneMin && cookLive.needlePos <= cookLive.zoneMax;
+    const isPerfect=cookLive.perfect;
     const qty = isPerfect ? 2 : 1;
     const dishId = cookLive.rec.id;
     const dish = ITEMS[dishId];
 
-    addItem(dishId, qty);
+    life.settle();addItem(dishId, qty);
     state.stats.cooked += 1;
     state.mood = Math.min(100, state.mood + 14);
 
@@ -1333,7 +1310,7 @@
     princess.triggerHoldShowcase(MODELS.createDish3D(dishId, 1.32), 1.5);
     spawnFloatingText(state.px, state.py + 1.9, state.pz, `${isPerfect ? '⭐三星臻品 ' : ''}${dish.icon}${dish.name} ×${qty}!`, isPerfect);
 
-    addXp(isPerfect ? 36 : 22);
+    life.cooked(isPerfect);addXp(isPerfect?36:22);
     setTimeout(() => {
       cookLive.active = false;
       if (state.mode === 'cooking_3d') state.mode = 'play';
@@ -1461,7 +1438,7 @@
   function openNightTavernModal() {
     const night = isNightTime();
     openModal(
-      `🍻 海风夜市小酒馆 · ${night ? '🌙 夜市火热营业中（料理 1.5× 高价收购！）' : '☀️ 白昼备市期（18:00后开夜市享1.5倍高价，可按 [T] 切至夜晚）'}`,
+      `🍻 海风夜市小酒馆 · ${night ? '🌙 夜市火热营业中（料理 1.5× 高价收购！）' : '☀️ 白昼备市期（18:00后开夜市享1.5倍高价）'}`,
       null, null,
       (body) => {
         const dishIds = Object.keys(ITEMS).filter((k) => ITEMS[k].cat === 'dish');
@@ -1512,68 +1489,7 @@
   // =========================================================================
   // 5. SERVANT RECRUITMENT (`👥 佣人`) & PET SHOP (`🐾 宠物`)
   // =========================================================================
-  function openServantsModal() {
-    openModal(`👥 皇家庄园佣人公所 · 金币 💰${state.coins}`, null, null, (body) => {
-      const grid = document.createElement('div');
-      grid.className = 'card-grid';
-
-      servants.forEach((srv) => {
-        const hired = state.hiredServants.includes(srv.id);
-        const card = document.createElement('div');
-        card.className = 'info-card' + (hired ? ' highlight' : '');
-        const icons = { srv_farmer: '👩‍🌾', srv_miner: '👷', srv_lighter: '🏮', srv_chef: '🧑‍🍳' };
-        const details = {
-          srv_farmer: '白天自动在岛上巡视所有旱地、水田与花圃，自动浇水并自动收获成熟作物、鸡蛋与鲜牛奶存入你的背包！',
-          srv_miner: '白天自动前往林地与矿脉挥镐劳作，定期为你砍伐暖木、开采紫晶矿直接送入背包！',
-          srv_lighter: '黄昏与夜晚自动提灯巡逻全岛，自动点亮熄灭的星灯并捕捉沿途萤火虫补充火油！',
-          srv_chef: '协助庄园厨房掌勺（火候黄金区加宽50%，极易出双倍菜肴），且夜晚自动帮你在酒馆售卖多余料理赚取1.5倍金币！'
-        };
-        card.innerHTML = `
-          <div>
-            <div class="ic-top">
-              <span class="ic-emoji">${icons[srv.id] || '👤'}</span>
-              <div>
-                <div class="ic-title">${srv.name}</div>
-                <span class="ic-tag">${hired ? `✔ 在职工作中（${srv.statusText}）` : `招募薪资 💰${srv.cost}`}</span>
-              </div>
-            </div>
-            <div class="ic-desc" style="margin-top:7px;"><strong>职责分工：</strong>${details[srv.id]}</div>
-          </div>
-          <div></div>
-        `;
-        const btn = document.createElement('button');
-        btn.className = 'card-btn' + (hired ? ' secondary' : '');
-        if (hired) {
-          btn.textContent = srv.working ? '⏸ 暂停自动干活（当前执勤中）' : '▶ 恢复自动干活';
-          btn.onclick = () => {
-            srv.working = !srv.working;
-            srv.statusText = srv.working ? '巡逻执勤中' : '休息待命';
-            openServantsModal();
-          };
-        } else {
-          btn.disabled = state.coins < srv.cost;
-          btn.textContent = state.coins >= srv.cost ? `🤝 立即招募（💰${srv.cost}）` : `金币不足（需 💰${srv.cost}）`;
-          btn.onclick = () => {
-            state.coins -= srv.cost;
-            state.hiredServants.push(srv.id);
-            srv.hired = true;
-            srv.working = true;
-            srv.group.visible = true;
-            srv.statusText = '已上岗执勤';
-            AUDIO.playFanfare();
-            spawnShockwave(srv.x, srv.y, srv.z, 0x62f2a8, 3.6);
-            showToast(`🤝 成功招募【${srv.name}】！已在岛上开始自动工作！`);
-            addXp(45);
-            openServantsModal();
-          };
-        }
-        card.lastElementChild.appendChild(btn);
-        grid.appendChild(card);
-      });
-      body.appendChild(grid);
-    });
-  }
-
+  function openServantsModal(){life.watch.roster('work')}
   function openPetShopModal() {
     openModal(`🐾 团团的萌宠培育小栈 · 金币 💰${state.coins}`, null, null, (body) => {
       const grid = document.createElement('div');
@@ -1639,14 +1555,14 @@
   // =========================================================================
   // 6. HARBOR & AGRONOMIST MARKETS + CATEGORIZED BACKPACK + 5-TAB HANDBOOK!
   // =========================================================================
-  function openMarketModal(shopType) {
+  function openMarketModal(shopType,section="buy") {
     const isAgro = shopType === 'agronomist';
     const title = isAgro ? `🌱 青禾的森语农艺良种店 · 💰${state.coins}` : `⚓ 奥文船长的晨曦港商行 · 💰${state.coins}`;
     const tabs = [
       { id: 'buy',  label: isAgro ? '🌱 购买水田/花圃良种' : '🛒 采购旱地种子与食材补给' },
       { id: 'sell', label: '💰 出售背包农渔特产' }
     ];
-    openModal(title, tabs, 'buy', (body, tabId) => {
+    openModal(title, tabs, section, (body, tabId) => {
       const grid = document.createElement('div');
       grid.className = 'card-grid';
 
@@ -1658,7 +1574,7 @@
             ]
           : [
               { id: 'seed_wheat' }, { id: 'seed_tomato' }, { id: 'seed_pumpkin' }, { id: 'seed_berry' },
-              { id: 'milk', customBuy: 12 }, { id: 'herb', customBuy: 10 }, { id: 'cotton', customBuy: 12 },
+              { id: 'milk', customBuy: 32 }, { id: 'herb', customBuy: 30 }, { id: 'cotton', customBuy: 32 },
               { special: 'flask', name: '提灯火油瓶', icon: '🏮', cost: 8, desc: '按 [1] 随时补充提灯火油，用于点亮全岛引航星灯。' }
             ];
 
@@ -1677,7 +1593,7 @@
             btn.className = 'card-btn';
             btn.disabled = state.coins < g.cost;
             btn.textContent = `购买 1 瓶（💰${g.cost}）`;
-            btn.onclick = () => { state.coins -= g.cost; state.flasks++; AUDIO.playTrade(); saveProgress(); openMarketModal(shopType); };
+            btn.onclick = () => { state.coins -= g.cost; state.flasks++; AUDIO.playTrade(); saveProgress(); openMarketModal(shopType,tabId); };
             card.lastElementChild.appendChild(btn);
             grid.appendChild(card);
             return;
@@ -1703,7 +1619,7 @@
           btn.className = 'card-btn';
           btn.disabled = state.coins < cost;
           btn.textContent = `购买 1 份（💰${cost}）`;
-          btn.onclick = () => { state.coins -= cost; addItem(g.id, 1); AUDIO.playTrade(); saveProgress(); openMarketModal(shopType); };
+          btn.onclick = () => { state.coins -= cost; addItem(g.id, 1); AUDIO.playTrade(); saveProgress(); openMarketModal(shopType,tabId); };
           card.lastElementChild.appendChild(btn);
           grid.appendChild(card);
         });
@@ -1741,7 +1657,7 @@
             state.coins += unitPrice;
             AUDIO.playCoin();
             saveProgress();
-            openMarketModal(shopType);
+            openMarketModal(shopType,tabId);
           };
           card.lastElementChild.appendChild(btn);
           grid.appendChild(card);
@@ -1751,71 +1667,7 @@
     });
   }
 
-  function openBackpackModal(defaultTab) {
-    const tabs = [
-      { id: 'all',  label: '🎒 全部物品' },
-      { id: 'dish', label: '🍽️ 料理佳肴' },
-      { id: 'crop', label: '🌾 食材农产' },
-      { id: 'fish', label: '🐟 水产鱼获' },
-      { id: 'mat',  label: '🪵 种子与建材' }
-    ];
-    openModal(`🎒 皇家背包与物品用途详情 · 金币 💰${state.coins}`, tabs, defaultTab || 'all', (body, tabId) => {
-      const keysOwned = Object.keys(state.bag).filter((k) => {
-        if ((state.bag[k] || 0) <= 0 || !ITEMS[k]) return false;
-        if (tabId === 'all') return true;
-        if (tabId === 'mat') return ITEMS[k].cat === 'mat' || ITEMS[k].cat === 'seed';
-        return ITEMS[k].cat === tabId;
-      });
-      if (!keysOwned.length) {
-        body.innerHTML = `<div style="padding:26px;text-align:center;color:#d6c8b4;">该分类下暂无物品，快去菜园收获、浅湾垂钓或厨房做菜吧！</div>`;
-        return;
-      }
-      const grid = document.createElement('div');
-      grid.className = 'card-grid';
-      keysOwned.forEach((k) => {
-        const it = ITEMS[k];
-        const edible = it.hunger || it.mood || it.energy;
-        const aqTag = it.cat === 'fish' ? (state.aquariumFish.includes(k) ? ' · 🏛️已收藏' : ' · 🏛️可捐水族馆') : '';
-        const card = document.createElement('div');
-        card.className = 'info-card';
-        card.innerHTML = `
-          <div>
-            <div class="ic-top">
-              <span class="ic-emoji">${it.icon}</span>
-              <div>
-                <div class="ic-title">${it.name} ×${state.bag[k]}</div>
-                <span class="ic-tag">估值 💰${it.sell || it.buy || 5}${aqTag}</span>
-              </div>
-            </div>
-            <div class="ic-desc" style="margin-top:6px;">
-              <strong>用途：</strong>${it.useText}
-            </div>
-          </div>
-          <div></div>
-        `;
-        if (edible) {
-          const b = document.createElement('button');
-          b.className = 'card-btn';
-          b.textContent = `🍽️ 立即品尝 (${it.buffName || `+⚡${it.energy || 10}`})`;
-          b.onclick = () => eatItemIn3D(k);
-          card.lastElementChild.appendChild(b);
-        } else if (k === 'fish_jelly') {
-          const b = document.createElement('button');
-          b.className = 'card-btn';
-          b.textContent = '🔥 提炼 2 瓶星辉灯油';
-          b.onclick = () => {
-            state.bag[k]--; state.flasks += 2;
-            AUDIO.playLightLantern();
-            showToast('🪼 已提炼 2 瓶提灯火油！');
-            openBackpackModal(tabId);
-          };
-          card.lastElementChild.appendChild(b);
-        }
-        grid.appendChild(card);
-      });
-      body.appendChild(grid);
-    });
-  }
+  function openBackpackModal(defaultTab){life.bag(defaultTab)}
 
   // 5-TAB ILLUSTRATED ISLAND HANDBOOK (`📖 手账 [J]`)
   function openHandbookModal(defaultTab) {
@@ -1823,10 +1675,10 @@
       { id: 'ach',   label: `🏆 主线与成就 (${state.unlockedAchievements.length}/${ACHIEVEMENTS.length})` },
       { id: 'fish',  label: `🐟 钓鱼与收藏图鉴 (${state.aquariumFish.length}/8)` },
       { id: 'crops', label: '🌾 分区种植与畜牧指南' },
-      { id: 'cook',  label: '🍳 四灶厨房真实食谱' },
+      { id: 'cook',  label: '🍳 厨房食谱' },
       { id: 'roles', label: '👥 昼夜玩法与NPC分工' }
     ];
-    openModal('📖 星灯海岛百科手账 · 一眼看懂全部玩法与解锁体系', tabs, defaultTab || 'ach', (body, tabId) => {
+    openModal('海岛图鉴', tabs, defaultTab || 'ach', (body, tabId) => {
       const grid = document.createElement('div');
       grid.className = 'card-grid';
 
@@ -2007,6 +1859,7 @@
   const tailorLive = { active: false, ribbons: [] };
 
   function openTailorDock() {
+    state.yaw=0;
     closeAllDocks();
     if (state.mounted) toggleFoxMount(false);
     state.mode = 'tailor_dock';
@@ -2125,8 +1978,10 @@
   }
 
   function openBuildDock() {
+    if(life?.watch.wet)return;
+    if(Math.abs(state.px)>48||Math.abs(state.pz)>54)return showToast('回到家园再建造吧');
     if (state.mode === 'building') { closeAllDocks(); state.mode = 'play'; return; }
-    closeAllDocks();
+    if(state.mounted)toggleFoxMount(false);closeAllDocks();
     state.mode = 'building';
     elBtnBuild.classList.add('active-toggle');
     state.cursorX = state.px + Math.sin(state.yaw) * 2.5;
@@ -2160,6 +2015,8 @@
     if (state.mode !== 'building') return;
     const itemDef = SANDBOX_CATALOG.find((x) => x.kind === state.buildSelected);
     if (!itemDef) return;
+    if(Math.abs(state.cursorX)>43||Math.abs(state.cursorZ)>49||Math.hypot(state.px-state.cursorX,state.pz-state.cursorZ)>18)return showToast('请在家园附近建造');
+    if(world.placedSandboxItems.some(o=>Math.hypot(o.x-state.cursorX,o.z-state.cursorZ)<1.25)||world.farmPlots.some(o=>Math.hypot(o.x-state.cursorX,o.z-state.cursorZ)<1.7))return showToast('这里太挤了');
     const wy = world.getWalkHeight(state.cursorX, state.cursorZ);
     if (wy < 0.35) { showToast('🌊 请放置在已解锁的陆地草坪上'); return; }
     if (state.coins < itemDef.cost || (state.bag.wood || 0) < itemDef.wood) {
@@ -2186,10 +2043,11 @@
     const rem = world.removeNearestSandboxObject(tx, tz, 3.2);
     if (!rem) { showToast('附近没有自建设施可拆除'); return; }
     const def = SANDBOX_CATALOG.find((x) => x.kind === rem.kind);
-    if (def) { state.coins += def.cost; addItem('wood', def.wood); }
+    const refund=Math.floor((def?.cost||0)*7/10),reclaimed=Math.floor((def?.wood||0)*7/10);
+    state.coins+=refund;if(reclaimed)addItem('wood',reclaimed);
     updateLitCount();
     AUDIO.playCoin();
-    spawnFloatingText(rem.x, rem.y + 1.2, rem.z, `🗑️ 已拆除并退回材料`, false);
+    spawnFloatingText(rem.x, rem.y + 1.2, rem.z, `回收 +${refund} 金 · 暖木 ×${reclaimed}`, false);
     renderBuildCards();
     saveProgress();
   }
@@ -2208,22 +2066,7 @@
   // 3D WORLD NAMETAGS FOR NPCS, WORKING SERVANTS & EXPANSION GATES!
   // =========================================================================
   const ORDER_POOL = ['tomato', 'pumpkin', 'egg', 'fish_bream', 'fish_bass', 'dish_tomato_egg', 'dish_fish_soup', 'dish_apple_pie'];
-  villagers.forEach((v, idx) => {
-    const dom = document.createElement('div');
-    dom.className = 'npc-world-tag';
-    worldTagLayer.appendChild(dom);
-    v.tagDom = dom;
-    v.order = { itemId: ORDER_POOL[idx % ORDER_POOL.length], bonusMult: 2.1 };
-    dom.onclick = () => interactVillager(v);
-  });
-
-  const servantTagMap = {};
-  servants.forEach((srv) => {
-    const dom = document.createElement('div');
-    dom.className = 'servant-world-tag';
-    worldTagLayer.appendChild(dom);
-    servantTagMap[srv.id] = dom;
-  });
+  villagers.forEach((v,i)=>v.order={itemId:ORDER_POOL[i%ORDER_POOL.length],bonusMult:2.1});
 
   const gateTagMap = {};
   REGION_DEFS.filter((r) => r.id !== 'region_home').forEach((r) => {
@@ -2234,19 +2077,7 @@
     gateTagMap[r.id] = dom;
   });
 
-  function refreshVillagerOrderDom(v) {
-    if (!v.tagDom) return;
-    const it = ITEMS[v.order.itemId];
-    const have = (state.bag[v.order.itemId] || 0) > 0;
-    const pay = Math.round(it.sell * v.order.bonusMult * getSellMultiplier());
-    v.tagDom.className = 'npc-world-tag' + (have ? ' order-ready' : '');
-    v.tagDom.innerHTML = `
-      <span class="nwt-name">${v.name}</span>
-      <span class="nwt-role">${v.title}</span>
-      <span class="nwt-order">${have ? `✨ 可交付心愿：${it.icon}${it.name} ➔ 💰${pay}` : `心愿：${it.icon}${it.name} ➔ 💰${pay}`}</span>
-    `;
-  }
-  villagers.forEach(refreshVillagerOrderDom);
+  function refreshVillagerOrderDom(){}
 
   function deliverVillagerOrder(v) {
     const wantId = v.order.itemId;
@@ -2257,26 +2088,25 @@
     const it = ITEMS[wantId];
     const pay = Math.round(it.sell * v.order.bonusMult * getSellMultiplier());
 
+    state.coins+=pay;
+    v.order.itemId = ORDER_POOL[Math.floor(Math.random()*ORDER_POOL.length)];
+    addXp(30);
     princess.triggerAction('wave', 0.9);
     launch3DPropArc(wantId, new THREE.Vector3(state.px, state.py + 1.0, state.pz), new THREE.Vector3(v.x, v.y + 1.0, v.z), 0.38, 0.95, () => {
       v.hopTimer = 1.1;
       AUDIO.playFanfare();
       spawnShockwave(v.x, v.y, v.z, 0xffcf48, 3.2);
       spawnBurst(v.x, v.y + 1.2, v.z, 0xff7eb3, 18, 1.0, true);
-      state.coins += pay;
-      addXp(30);
+
       spawnFloatingText(v.x, v.y + 1.8, v.z, `💖 完成${v.name}心愿 +💰${pay}`, true);
-      v.order.itemId = ORDER_POOL[Math.floor(Math.random() * ORDER_POOL.length)];
+
       villagers.forEach(refreshVillagerOrderDom);
     });
     return true;
   }
 
-  function interactVillager(npc) {
-    if (npc.order && (state.bag[npc.order.itemId] || 0) > 0) {
-      deliverVillagerOrder(npc);
-      return;
-    }
+  function interactVillager(npc){ life.talk(npc); }
+  function service(npc){
     if (npc.role === 'steward') openServantsModal();
     else if (npc.role === 'carpenter') openRegionMapModal();
     else if (npc.role === 'pet_shop') openPetShopModal();
@@ -2364,7 +2194,7 @@
   function interactChickenCoop() {
     const coop = world.chickenCoop;
     if (coop.eggReady) {
-      coop.eggReady = false;
+      coop.eggReady = false; coop.fed=false;
       coop.eggBasket.visible = false;
       coop.timer = 45.0;
       state.stats.ranched += 1;
@@ -2373,23 +2203,20 @@
       AUDIO.playCatchFirefly();
       spawnLootDrops(coop.x, coop.y + 0.5, coop.z, 'egg', 2 + bonus, bonus > 0);
       addXp(18);
-    } else if ((state.bag.wheat || 0) >= 1) {
-      state.bag.wheat--;
-      state.stats.ranched += 1;
-      princess.triggerAction('water', 0.75);
-      AUDIO.playTrade();
-      spawnLootDrops(coop.x, coop.y + 0.5, coop.z, 'egg', 2, false);
-      showToast('🐔 投喂金穗小麦，母鸡开心地产下了 2 枚热乎新鲜鸡蛋！');
-      addXp(16);
-    } else {
-      showToast('🐔 鸡蛋正在孕育中（投喂 1 份🌾金穗小麦可立即额外产蛋！）');
-    }
+    } else if (coop.fed) {
+      showToast('已投喂，约 '+Math.ceil(coop.timer)+' 秒后收取鸡蛋');
+    } else if (state.bag.wheat>0) {
+      state.bag.wheat--;coop.fed=true;
+      coop.timer=Math.max(1,coop.timer*.48);
+      princess.triggerAction('water',.8);AUDIO.playTrade();
+      showToast('喂过母鸡了，约 '+Math.ceil(coop.timer)+' 秒后再来');saveProgress();
+    } else showToast('鸡蛋还没准备好，投喂小麦可缩短等待');
   }
 
   function interactDairyBarn() {
     const barn = world.dairyBarn;
     if (barn.milkReady) {
-      barn.milkReady = false;
+      barn.milkReady = false; barn.fed=false;
       barn.milkChurn.visible = false;
       barn.timer = 50.0;
       state.stats.ranched += 1;
@@ -2398,17 +2225,14 @@
       AUDIO.playCatchFirefly();
       spawnLootDrops(barn.x, barn.y + 0.6, barn.z, 'milk', 2 + bonus, bonus > 0);
       addXp(22);
-    } else if ((state.bag.wheat || 0) >= 1) {
-      state.bag.wheat--;
-      state.stats.ranched += 1;
-      princess.triggerAction('water', 0.75);
-      AUDIO.playTrade();
-      spawnLootDrops(barn.x, barn.y + 0.6, barn.z, 'milk', 2, false);
-      showToast('🐄 投喂金穗小麦草料，奶牛产出了 2 瓶香浓鲜牛奶！');
-      addXp(18);
-    } else {
-      showToast('🐄 鲜奶正在蓄满（投喂 1 份🌾金穗小麦可立即额外挤奶！）');
-    }
+    } else if (barn.fed) {
+      showToast('已投喂，约 '+Math.ceil(barn.timer)+' 秒后收取鲜奶');
+    } else if (state.bag.wheat>0) {
+      state.bag.wheat--;barn.fed=true;
+      barn.timer=Math.max(1,barn.timer*.48);
+      princess.triggerAction('water',.8);AUDIO.playTrade();
+      showToast('喂过奶牛了，约 '+Math.ceil(barn.timer)+' 秒后再来');saveProgress();
+    } else showToast('鲜奶还没准备好，投喂小麦可缩短等待');
   }
 
   function hitResourceNode(node, type) {
@@ -2531,7 +2355,7 @@
   function eatItemIn3D(itemId) {
     if ((state.bag[itemId] || 0) <= 0) return;
     const it = ITEMS[itemId];
-    state.bag[itemId]--;
+    if(state.mounted)toggleFoxMount(false);state.bag[itemId]--;
     state.hunger = Math.min(100, state.hunger + (it.hunger || 15));
     state.mood = Math.min(100, state.mood + (it.mood || 12));
     state.energy = Math.min(100, state.energy + (it.energy || 15));
@@ -2540,7 +2364,7 @@
     closeAllDocks();
     state.mode = 'play';
     state.yaw = state.camYaw; princess.root.rotation.y = state.yaw;
-    princess.triggerHoldShowcase(MODELS.createItemMesh3D(itemId, 1.18), 1.2);
+    life.mouth(itemId);
     AUDIO.playLightLantern();
     spawnShockwave(state.px, state.py, state.pz, 0xff8cb6, 2.6);
     spawnFloatingText(state.px, state.py + 1.8, state.pz, it.buffName ? `😋 ${it.buffName}` : `😋 体力心情恢复!`, true);
@@ -2554,8 +2378,9 @@
   const elSleepSummary = document.getElementById('sleep-summary-box');
 
   function sleepInRoyalBed() {
+    if(life.watch.fighting)return showToast('南岸的警钟还在响');
     if (state.mode !== 'play') return;
-    closeAllDocks();
+    if(getHour()>=6 && getHour()<19)return showToast('晚上七点后再上床吧');closeAllDocks();
     if (state.mounted) toggleFoxMount(false);
     state.mode = 'sleeping_anim';
     keys.clear();
@@ -2573,7 +2398,7 @@
       🏮 星灯引航津贴 (${state.litCount}盏点亮)：<strong>+💰${lanternBonus}</strong><br/>
       🏛️ 皇家水族馆门票分红 (${state.aquariumFish.length}种馆藏)：<strong>+💰${aqDiv}</strong><br/>
       ${lhBonus ? `🗼 百年观星灯塔繁荣津贴：<strong>+💰${lhBonus}</strong><br/>` : ''}
-      🌾 全岛农田作物、咕咕鸡舍鸡蛋、牧场鲜奶与矿木已全部焕新成熟！
+      🌾 浇过水的作物成熟了，牧场和矿木也已恢复。
     `;
 
     AUDIO.playBell();
@@ -2581,12 +2406,12 @@
     requestAnimationFrame(() => elSleepCurtain.classList.add('active'));
 
     setTimeout(() => {
-      state.day += 1;
+      if(getHour()>=19)state.day++;life.sleep();
       state.clockMinutes = 8 * 60 + 30;
       state.energy = 100; state.mood = 100; state.oil = 1.0;
       state.coins += totalIncome;
 
-      world.farmPlots.forEach((pl) => { if (pl.active && pl.cropType && pl.stage < 3) { pl.stage = 3; world.refreshPlotVisual(pl); } });
+      world.farmPlots.forEach((pl) => { if (pl.active && pl.watered && pl.cropType && pl.stage < 3) { pl.stage = 3; world.refreshPlotVisual(pl); } });
       world.chickenCoop.eggReady = true; world.chickenCoop.eggBasket.visible = true;
       world.dairyBarn.milkReady = true; world.dairyBarn.milkChurn.visible = true;
       world.appleTrees.forEach((at) => { at.hasApples = true; at.fruitsGroup.visible = true; });
@@ -2618,8 +2443,12 @@
     if (state.mode === 'cooking_3d') { finishLive3DCooking(); return; }
     if (state.mode === 'fishing') { reelFishing(); return; }
     if (state.mode !== 'play' || !state.nearTarget) return;
-
-    const t = state.nearTarget;
+    const t=state.nearTarget;
+    if(state.pyOff>0)return;
+    if(state.mounted)toggleFoxMount(false);
+    if(t.type==='winter')return t.obj.use();
+    if(['wood','ore','fish_spot','plot'].includes(t.type)&&state.energy<4)return showToast('先歇一会儿吧');
+    if(['wood','ore','fish_spot'].includes(t.type))state.energy-=3;
     if (t.type === 'region_gate') openRegionMapModal();
     else if (t.type === 'kitchen_station') openKitchenModal(t.obj.station);
     else if (t.type === 'loom' || t.type === 'wardrobe') openTailorDock();
@@ -2630,8 +2459,7 @@
     else if (t.type === 'tavern') openNightTavernModal();
     else if (t.type === 'lighthouse') tryRestoreGrandLighthouse();
     else if (t.type === 'future_compass') {
-      showToast('🌫️ 远航罗盘：翡翠火山温泉岛与苍穹浮空星宫正在云雾彼端，将在后续版本更新开放！');
-      openRegionMapModal();
+      life.ferry();
     } else if (t.type === 'firework_tube') {
       launchFirework(t.obj.x, t.obj.y + 0.6, t.obj.z);
       spawnShockwave(t.obj.x, t.obj.y, t.obj.z, 0xff7eb3, 2.5);
@@ -2702,22 +2530,13 @@
   // =========================================================================
   function updateWorkingServants(dt, time, isNight) {
     servants.forEach((srv) => {
-      const tagDom = servantTagMap[srv.id];
-      if (!srv.hired) {
-        srv.group.visible = false;
-        if (tagDom) tagDom.style.display = 'none';
-        return;
-      }
-      srv.group.visible = true;
-
-      if (!srv.working) {
-        if (tagDom) tagDom.style.display = 'none';
-        return;
-      }
-
+      
+      if(!srv.hired||!srv.working){srv.group.visible=false;return}
+      if(life.watch.inBattle&&Math.hypot(srv.x+1,srv.z-37)<9)return
+      srv.group.visible=true
       srv.workTimer -= dt;
       if (srv.workTimer <= 0) {
-        if (srv.id === 'srv_farmer') {
+        if (srv.job === 'srv_farmer') {
           srv.workTimer = 3.6;
           if (!isNight) {
             // Find unwatered or ripe plot, or ready coop/barn!
@@ -2754,7 +2573,7 @@
             srv.statusText = '🌙 夜间休整中';
             srv.targetX = srv.homeX; srv.targetZ = srv.homeZ;
           }
-        } else if (srv.id === 'srv_miner') {
+        } else if (srv.job === 'srv_miner') {
           srv.workTimer = 5.0;
           if (!isNight) {
             const ore = world.oreNodes.find((o) => state.regions[o.region] && o.hp > 0);
@@ -2772,7 +2591,7 @@
             srv.statusText = '🌙 工坊休整中';
             srv.targetX = srv.homeX; srv.targetZ = srv.homeZ;
           }
-        } else if (srv.id === 'srv_lighter') {
+        } else if (srv.job === 'srv_lighter') {
           srv.workTimer = 4.2;
           const unlit = world.lanterns.find((l) => state.regions[l.region] && (!l.lit || l.oil < 0.6));
           if (unlit && (isNight || getHour() >= 16.5)) {
@@ -2789,12 +2608,12 @@
           } else {
             srv.statusText = '☀️ 保养灯具中';
           }
-        } else if (srv.id === 'srv_chef') {
+        } else if (srv.job === 'srv_chef') {
           srv.workTimer = 5.5;
           if (isNight && state.regions.region_harbor) {
             srv.targetX = world.tavernInfo.x; srv.targetZ = world.tavernInfo.z;
             // Automatically sell 1 surplus dish (if player has >=2 of a dish, or >=1 dish) at 1.5x Night Market rate!
-            const dishKey = Object.keys(state.bag).find((k) => ITEMS[k]?.cat === 'dish' && state.bag[k] > 0);
+            const dishKey = Object.keys(state.bag).find((k) => ITEMS[k]?.cat === 'dish' && state.bag[k] > 1);
             if (dishKey) {
               state.bag[dishKey]--;
               const earn = Math.round(ITEMS[dishKey].sell * 1.5 * getSellMultiplier());
@@ -2826,15 +2645,13 @@
       const bob = dist > 0.25 ? Math.abs(Math.sin(time * 9.0 + srv.phase)) * 0.08 : 0;
       srv.group.position.set(srv.x, srv.y + bob, srv.z);
 
-      if (tagDom && state.mode === 'play' && Math.hypot(srv.x - state.px, srv.z - state.pz) < 20.0) {
-        tmpProj.set(srv.x, srv.y + 1.58, srv.z).project(camera);
-        if (tmpProj.z < 1) {
-          tagDom.style.display = 'inline-flex';
-          tagDom.textContent = `${srv.name} · ${srv.statusText}`;
-          tagDom.style.left = `${(tmpProj.x * 0.5 + 0.5) * window.innerWidth}px`;
-          tagDom.style.top = `${(-tmpProj.y * 0.5 + 0.5) * window.innerHeight}px`;
-        } else tagDom.style.display = 'none';
-      } else if (tagDom) tagDom.style.display = 'none';
+      const rig=srv.group.userData.rig;
+      const stride=dist>.25?Math.sin(time*9+srv.phase)*.51:0;
+      for(let i=0;i<2;i++){
+        const k=i?stride:-stride;
+        rig.arms[i].rotation.set(k-.38,0,0);rig.legs[i].position.z=.07-.21*k;
+      }
+      life.watch.react(srv,dt,time);
     });
   }
 
@@ -2877,20 +2694,7 @@
   document.getElementById('btn-build-rot').onclick = () => { state.buildRotY += Math.PI * 0.25; buildCursor.rotation.y = state.buildRotY; };
   document.getElementById('btn-build-del').onclick = deleteNearestSandboxItem;
 
-  function advanceDayPhase() {
-    const h = getHour();
-    if (h >= 6.0 && h < 17.0) {
-      state.clockMinutes = 17 * 60 + 40;
-      showToast('🌅 已切换至【黄昏掌灯时刻】：点亮星灯、回庄园四灶厨房备晚餐！');
-    } else if (h >= 17.0 && h < 20.0) {
-      state.clockMinutes = 20 * 60 + 30;
-      spawnShootingStar();
-      showToast('🌙 已进入【璀璨星夜】：夜钓晶虾皇鲑、森林采夜光灵菇、古港酒馆夜市 1.5× 营业中！');
-    } else {
-      state.clockMinutes = 9 * 60 + 0;
-      showToast('☀️ 已切换至【明媚白昼】：农牧阳光加速生长、集市与农庄全面营业！');
-    }
-  }
+  function advanceDayPhase(){life.settings()}
 
   const keys = new Set();
   let dragging = false, dragMoved = false, lastMouseX = 0, lastMouseY = 0;
@@ -2901,7 +2705,8 @@
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) e.preventDefault();
     if (e.repeat) return;
 
-    if (state.mode === 'title') { if (code === 'Enter' || code === 'Space') startGame(); return; }
+    if (state.mode === 'title') { if(document.getElementById('btn-start').disabled)return; if (code === 'Enter' || code === 'Space') startGame(); return; }
+    if(life.key(code))return;
     if (state.mode === 'cooking_3d') { if (code === 'Space' || code === 'KeyE') finishLive3DCooking(); return; }
     if (state.mode === 'tailoring_3d' || state.mode === 'sleeping_anim') return;
 
@@ -2932,14 +2737,14 @@
     }
 
     if (state.mode === 'modal') {
-      if (['Escape', 'KeyB', 'KeyJ', 'KeyM'].includes(code)) closeModal();
+      if (['Escape', 'KeyB', 'KeyJ', 'KeyM','F2'].includes(code)) closeModal();
       return;
     }
     if (state.mode === 'fishing') { if (['KeyE', 'Space', 'Escape'].includes(code)) reelFishing(); return; }
 
     if (code === 'KeyE') { interactNearest(); return; }
     if (code === 'Space') { triggerJump(); return; }
-    if (code === 'ShiftLeft' || code === 'ShiftRight') { triggerPetalDash(); keys.add(code); return; }
+    if(code==='KeyV'){triggerPetalDash();return;}
     if (code === 'KeyJ') { openHandbookModal('ach'); return; }
     if (code === 'KeyM') { openRegionMapModal(); return; }
     if (code === 'KeyB') { openBackpackModal('all'); return; }
@@ -2948,7 +2753,7 @@
     if (code === 'KeyR') { toggleFoxMount(); return; }
     if (code === 'KeyT') { advanceDayPhase(); return; }
     if (code === 'KeyZ') {
-      princess.triggerAction('twirl', 1.0);
+      if(!life.firework())return;princess.triggerAction('twirl',1.0);
       launchFirework(state.px + (Math.random() - 0.5) * 3, state.py + 0.8, state.pz - 2);
       spawnShockwave(state.px, state.py, state.pz, 0xff85b8, 2.8);
       return;
@@ -2993,7 +2798,7 @@
     const dx = e.clientX - lastMouseX, dy = e.clientY - lastMouseY;
     if (Math.hypot(dx, dy) > 4) dragMoved = true;
     state.camYaw -= dx * 0.0055;
-    state.camPitch = THREE.MathUtils.clamp(state.camPitch + dy * 0.0045, 0.14, 0.82);
+    state.camPitch = THREE.MathUtils.clamp(state.camPitch + dy * 0.0045, life.inside()?-.74:-.22, 1.03);
     lastMouseX = e.clientX; lastMouseY = e.clientY;
   });
   window.addEventListener('mouseup', (e) => {
@@ -3057,7 +2862,7 @@
       const t = e.changedTouches[i];
       if (t.identifier === camTouchId) {
         state.camYaw -= (t.clientX - lastTouchX) * 0.006;
-        state.camPitch = THREE.MathUtils.clamp(state.camPitch + (t.clientY - lastTouchY) * 0.005, 0.14, 0.82);
+        state.camPitch = THREE.MathUtils.clamp(state.camPitch + (t.clientY - lastTouchY) * 0.005, life.inside()?-.74:-.22, 1.03);
         lastTouchX = t.clientX; lastTouchY = t.clientY;
       }
     }
@@ -3069,7 +2874,7 @@
     state.mode = 'play';
     elTitle.classList.add('hidden');
     elHud.classList.remove('hidden');
-    showToast('🏡 欢迎来到星灯海岛！点击左上角【主线目标】可开启金色星尘自动引路！');
+    life.start();
   }
 
   document.getElementById('btn-start').onclick = startGame;
@@ -3092,7 +2897,7 @@
   document.getElementById('slot-flask').onclick = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1' }));
   document.getElementById('slot-firefly').onclick = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit2' }));
   document.getElementById('slot-coin').onclick = () => openBackpackModal('all');
-  elPrompt.onclick = interactNearest;
+  elPrompt.onclick = ()=>state.resting?life.rise():interactNearest();
 
   function updateLitCount() {
     let c = 0;
@@ -3137,8 +2942,7 @@
   }
 
   function tryMovePlayer(nx, nz) {
-    let x = THREE.MathUtils.clamp(nx, -42.0, 44.0);
-    let z = THREE.MathUtils.clamp(nz, -52.0, 48.0);
+    let x=nx,z=nz;
     for (const c of world.colliders) {
       if (c.box) {
         const pad = 0.34;
@@ -3154,7 +2958,7 @@
       }
     }
     const h = world.getWalkHeight(x, z);
-    if (h < 0.38) return false;
+    if (h < 0.38) return life.watch.swim(x,z);
     state.px = x; state.pz = z; state.py = Math.max(0.15, h);
     return true;
   }
@@ -3175,7 +2979,7 @@
   function lerpHex(a, b, t, out) { cA.set(a); cB.set(b); return out.copy(cA).lerp(cB, t); }
 
   function updateAtmosphere(time) {
-    const hour = getHour();
+    const hour = state.mode==='title'?10.5:getHour();
     let p0 = PALETTES_24H[0], p1 = PALETTES_24H[1];
     for (let i = 0; i < PALETTES_24H.length - 1; i++) {
       if (hour >= PALETTES_24H[i].h && hour <= PALETTES_24H[i + 1].h) { p0 = PALETTES_24H[i]; p1 = PALETTES_24H[i + 1]; break; }
@@ -3203,7 +3007,8 @@
     lerpHex(p0.fog, p1.fog, t, scene.fog.color);
     lerpHex(p0.sun, p1.sun, t, sunLight.color);
     sunLight.intensity = THREE.MathUtils.lerp(p0.sunInt, p1.sunInt, t);
-    hemiLight.intensity = THREE.MathUtils.lerp(p0.hemiInt, p1.hemiInt, t);
+    hemiLight.intensity=THREE.MathUtils.lerp(p0.hemiInt,p1.hemiInt,t);
+    life.light(starA);
 
     const sunAngle = ((hour - 6.0) / 12.0) * Math.PI;
     sunLight.position.set(state.px + Math.cos(sunAngle) * 28, state.py + Math.max(13, Math.sin(sunAngle) * 32), state.pz - 28);
@@ -3285,9 +3090,10 @@
 
   function tick(dt, time) {
     const { isDaytime, starA } = updateAtmosphere(time);
+    if(['title','modal','dialog'].includes(state.mode))dt=0;
     const nightNow = isNightTime();
 
-    if (state.activeBuff) { state.activeBuff.timer -= dt; if (state.activeBuff.timer <= 0) state.activeBuff = null; }
+    if (state.activeBuff && !['title','modal','dialog'].includes(state.mode)) { state.activeBuff.timer -= dt; if (state.activeBuff.timer <= 0) state.activeBuff = null; }
     if (state.camShake > 0) state.camShake = Math.max(0, state.camShake - dt * 1.4);
     if (state.dashCooldown > 0) state.dashCooldown = Math.max(0, state.dashCooldown - dt);
 
@@ -3330,29 +3136,7 @@
       renderQuestCard();
     }
 
-    // Update Expansion Gate Signposts & Projected World Badges
-    REGION_DEFS.filter((r) => r.id !== 'region_home').forEach((r) => {
-      const gate = world.regionGates[r.id];
-      const tag = gateTagMap[r.id];
-      if (!state.regions[r.id] && gate) {
-        gate.sign.crystal.rotation.y = time * 2.0;
-        gate.sign.crystal.position.y = 1.92 + Math.sin(time * 3.0) * 0.10;
-        const distP = Math.hypot(gate.sign.x - state.px, gate.sign.z - state.pz);
-        if (state.mode === 'play' && distP < 22.0) {
-          tmpProj.set(gate.sign.x, gate.sign.y + 2.35, gate.sign.z).project(camera);
-          if (tmpProj.z < 1) {
-            const ready = canUnlockRegion(r);
-            tag.style.display = 'flex';
-            tag.className = 'gate-world-tag' + (ready ? ' unlockable' : '');
-            tag.innerHTML = `<span>${r.icon} ${r.name}</span><span style="font-size:10px;opacity:0.9;">${ready ? '✨ 条件已满足 · 点击扩建!' : `🔒 需 🏆${r.reqAch}项成就 + 建材 (点击查看)`}</span>`;
-            tag.style.left = `${(tmpProj.x * 0.5 + 0.5) * window.innerWidth}px`;
-            tag.style.top = `${(-tmpProj.y * 0.5 + 0.5) * window.innerHeight}px`;
-          } else tag.style.display = 'none';
-        } else tag.style.display = 'none';
-      } else if (tag) {
-        tag.style.display = 'none';
-      }
-    });
+    for(const g of Object.values(world.regionGates))if(g.sign)g.sign.crystal.rotation.y=time*2;
 
     // Build Cursor
     if (state.mode === 'building') {
@@ -3389,7 +3173,7 @@
     }
 
     // Autonomous Working Servants!
-    updateWorkingServants(dt, time, nightNow);
+    if(dt>0)updateWorkingServants(dt, time, nightNow);
 
     // Fireworks, Sky Lanterns & Transient Meshes
     for (let i = fireworkRockets.length - 1; i >= 0; i--) {
@@ -3422,8 +3206,7 @@
     // Cooking QTE & Tailoring Ribbons
     if (state.mode === 'cooking_3d' && cookLive.phase === 'stirring') {
       cookLive.timer += dt;
-      cookLive.needlePos = (Math.sin(cookLive.timer * 3.8) * 0.5 + 0.5) * 100;
-      elCookNeedle.style.left = `${cookLive.needlePos}%`;
+      life.heat();
       steamTimer -= dt;
       if (steamTimer <= 0 && cookLive.stationTarget) {
         steamTimer = 0.16;
@@ -3446,14 +3229,14 @@
     }
 
     // Clock Progression
-    if (state.mode === 'play' || state.mode === 'building' || state.mode === 'fishing') {
-      state.clockMinutes += dt * 1.15;
+    if (['play','building','fishing','cooking_3d','preparing'].includes(state.mode)) {
+      state.clockMinutes+=dt*1.65;
       if (state.clockMinutes >= 1440) {
         state.clockMinutes -= 1440;
         state.day += 1;
         world.nightMushrooms.forEach((nm) => { nm.pickedToday = false; });
       }
-      state.hunger = Math.max(20, state.hunger - dt * 0.06);
+      state.hunger=Math.max(0,state.hunger-dt*.086);
       if (state.activePetId === 'dog') state.mood = Math.min(100, state.mood + dt * 0.8);
     }
 
@@ -3566,11 +3349,11 @@
       if (state.pyOff > 0 || state.pyVel !== 0) {
         state.pyVel -= 18.5 * dt;
         state.pyOff += state.pyVel * dt;
-        if (state.pyOff <= 0) { state.pyOff = 0; state.pyVel = 0; }
+        if(state.pyOff<=0){state.pyOff=state.pyVel=state.jumps=state.flip=0;state.landing=.25; AUDIO.playStep(.82)}
       }
     }
 
-    // Player Horizontal Movement & Dash
+    state.sprinting=false;
     if (state.mode === 'play' || state.mode === 'building') {
       if (keys.has('KeyQ')) state.camYaw += dt * 1.6;
       const keyFwd = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
@@ -3578,6 +3361,7 @@
       const fwd = Math.abs(joyVecY) > 0.08 ? joyVecY : keyFwd;
       const str = Math.abs(joyVecX) > 0.08 ? joyVecX : keyStr;
 
+      if(fwd||str)life.rise();
       if (state.dashTimer > 0) {
         state.dashTimer -= dt;
         tryMovePlayer(state.px + state.dashDirX * 16.5 * dt, state.pz + state.dashDirZ * 16.5 * dt);
@@ -3588,7 +3372,7 @@
         const len = Math.max(1, Math.hypot(fwd, str));
         let speedBonus = hasSpeedPerk() ? 1.22 : 1.0;
         if (state.mounted) speedBonus *= 1.40;
-        const moveSpd = 5.1 * speedBonus;
+        const moveSpd=life.pace(dt)*speedBonus;
 
         const sinY = Math.sin(state.camYaw), cosY = Math.cos(state.camYaw);
         const vx = (-sinY * (fwd / len) + cosY * (str / len)) * moveSpd;
@@ -3613,7 +3397,7 @@
         }
 
         dustTimer -= dt;
-        if (dustTimer <= 0 && state.speed > 0.35 && state.pyOff < 0.1) {
+        if (!life.watch.wet && dustTimer <= 0 && state.speed > 0.35 && state.pyOff < 0.1) {
           dustTimer = 0.22;
           spawnBurst(state.px, state.py + 0.08, state.pz, 0xdec4a6, 2, 0.28);
         }
@@ -3625,17 +3409,18 @@
       state.speed = 0; state.turnRate = 0;
     }
 
-    princess.root.position.set(state.px, state.py + state.pyOff, state.pz);
+    life.step(dt,time);princess.root.position.set(state.px,state.py+state.pyOff,state.pz);
     princess.root.rotation.y = state.yaw;
     princess.update(dt, time, state.speed, state.turnRate, state.oil, isDaytime);
-
+    life.pose(dt,time);
     // Manor Cutaway
-    state.insideCastle = (state.px > -8.5 && state.px < 8.5 && state.pz < -35.4 && state.pz > -47.6);
+    state.insideCastle=life.inside();
     state.cutawayBlend += ((state.insideCastle ? 1.0 : 0.0) - state.cutawayBlend) * Math.min(1, dt * 7.5);
     world.castleCutawayMats.forEach((m) => { m.opacity = THREE.MathUtils.lerp(1.0, 0.08, state.cutawayBlend); m.depthWrite = state.cutawayBlend < 0.15; });
 
     // Pets Update (Active companion follows player; others play at Pet Pavilion!)
     pets.forEach((p) => {
+      if(life.pet(p,dt,time))return;
       if (p.id === 'fox' && state.mounted) {
         p.x = state.px; p.z = state.pz;
         const hop = state.speed > 0.1 ? Math.abs(Math.sin(time * 13.0)) * 0.12 : 0;
@@ -3649,6 +3434,7 @@
         p.group.rotation.y += dt * 9.0;
         p.group.position.y = world.getWalkHeight(p.x, p.z) + Math.abs(Math.sin(time * 12)) * 0.22;
       } else if (state.activePetId === p.id && state.ownedPets.includes(p.id)) {
+        if(life.watch.wet&&!p.isFlying)return;
         const targetX = state.px - Math.sin(state.yaw) * 1.45;
         const targetZ = state.pz - Math.cos(state.yaw) * 1.45;
         const dx = targetX - p.x, dz = targetZ - p.z, dist = Math.hypot(dx, dz);
@@ -3717,38 +3503,14 @@
       }
     }
 
-    // Villagers & Clear Overhead Role/Order Badges
-    for (const v of villagers) {
-      if (!state.regions[v.region]) {
-        if (v.tagDom) v.tagDom.style.display = 'none';
-        continue;
-      }
-      const dx = state.px - v.x, dz = state.pz - v.z, dist = Math.hypot(dx, dz);
-      const targetRot = dist < 4.5 ? Math.atan2(dx, dz) : v.homeRot;
-      let diff = targetRot - v.group.rotation.y;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      v.group.rotation.y += diff * Math.min(1, dt * 5.0);
-      let hopY = 0;
-      if (v.hopTimer > 0) { v.hopTimer -= dt; hopY = Math.abs(Math.sin(v.hopTimer * 12)) * 0.22; }
-      v.group.position.y = v.y + hopY + Math.sin(time * 2.0 + v.phase) * 0.015;
-
-      if (v.tagDom && state.mode === 'play' && dist < 19.0) {
-        tmpProj.set(v.x, v.y + 1.65, v.z).project(camera);
-        if (tmpProj.z < 1) {
-          v.tagDom.style.display = 'flex';
-          v.tagDom.style.left = `${(tmpProj.x * 0.5 + 0.5) * window.innerWidth}px`;
-          v.tagDom.style.top = `${(-tmpProj.y * 0.5 + 0.5) * window.innerHeight}px`;
-        } else v.tagDom.style.display = 'none';
-      } else if (v.tagDom) v.tagDom.style.display = 'none';
-    }
+    life.people(dt,time);
 
     // NEAREST INTERACTABLE SCAN (Crystal-Clear Descriptive Prompts!)
     state.nearTarget = null;
-    if (state.mode === 'play') {
+    if (state.mode === 'play' && !state.resting && state.pyOff<=0) {
       let best = 2.95;
       const check = (dist, type, obj, label) => { if (dist < best) { best = dist; state.nearTarget = { type, obj, dist, label }; } };
-
+      life.scan(check);
       // Region Expansion Gates
       REGION_DEFS.filter((r) => r.id !== 'region_home').forEach((r) => {
         if (!state.regions[r.id] && world.regionGates[r.id]) {
@@ -3768,10 +3530,10 @@
 
       // Ranch Coop & Dairy Barn
       const coop = world.chickenCoop;
-      check(Math.hypot(coop.x - state.px, coop.z - state.pz), 'coop', coop, coop.eggReady ? '[E] 🥚 拾取新鲜鸡蛋' : '[E] 🐔 投喂小麦立即产蛋');
+      check(Math.hypot(coop.x - state.px, coop.z - state.pz), 'coop', coop, coop.eggReady ? '[E] 🥚 拾取新鲜鸡蛋' : '[E] 🐔 投喂小麦缩短等待');
       if (state.regions.region_grove) {
         const barn = world.dairyBarn;
-        check(Math.hypot(barn.x - state.px, barn.z - state.pz), 'barn', barn, barn.milkReady ? '[E] 🥛 收集牧场鲜牛奶' : '[E] 🐄 投喂小麦立即挤奶');
+        check(Math.hypot(barn.x - state.px, barn.z - state.pz), 'barn', barn, barn.milkReady ? '[E] 🥛 收集牧场鲜牛奶' : '[E] 🐄 投喂小麦缩短等待');
       }
 
       // Region 3 Aquarium & Night Tavern
@@ -3827,18 +3589,18 @@
         }
       }
       for (const v of villagers) {
-        if (!state.regions[v.region]) continue;
+        if (!life.town.available(v)||!v.group.visible) continue;
         const hasWant = v.order && (state.bag[v.order.itemId] || 0) > 0;
         const lbl = hasWant ? `[E] 💖 向${v.name}交付${ITEMS[v.order.itemId].name}` : `[E] 💬 ${v.name}（${v.title}）`;
         check(Math.hypot(v.x - state.px, v.z - state.pz), 'npc', v, lbl);
       }
     }
 
-    if (state.mode === 'fishing') {
+    if(life.watch.wet){state.nearTarget=null;elPrompt.classList.add('hidden')}else if(state.resting){elPrompt.textContent='E　起身';elPrompt.classList.remove('hidden');}else if (state.mode === 'fishing') {
       elPrompt.textContent = fishState.phase === 'bite' ? '❗ 鱼儿咬钩了！快按 [Space / 点击] 提竿！' : '🎣 静待浮漂下沉咬钩…';
       elPrompt.classList.remove('hidden');
     } else if (state.nearTarget && state.mode === 'play') {
-      elPrompt.textContent = state.nearTarget.label;
+      elPrompt.textContent=life.prompt(state.nearTarget);
       elPrompt.classList.remove('hidden');
     } else {
       elPrompt.classList.add('hidden');
@@ -3864,27 +3626,26 @@
     const smooth = 1 - Math.pow(0.0012, dt);
     const focusY = state.py + state.pyOff;
 
-    if (state.mode === 'title') {
+    if(life.camera(dt,time)){}else if(state.mode==='title'){
       const sway = Math.sin(time * 0.35) * 0.45;
       camera.position.set(state.px + 1.0 + sway, state.py + 3.5, state.pz + 8.8);
       camera.lookAt(state.px + 0.9, state.py + 1.85, state.pz - 12.0);
     } else if (state.mode === 'cooking_3d') {
-      camera.position.x += (-2.2 - camera.position.x) * smooth + shakeX;
-      camera.position.y += (7.2 - camera.position.y) * smooth + shakeY;
-      camera.position.z += (-37.8 - camera.position.z) * smooth;
-      camera.lookAt(-4.6, 5.1, -43.2);
+      const p=cookLive.stationTarget;
+      camera.position.lerp(new THREE.Vector3(state.px+2.2,state.py+2.78,state.pz+3.18),smooth);
+      camera.lookAt((state.px+p.x)/2,state.py+.99,(state.pz+p.z)/2);
     } else if (state.mode === 'tailor_dock' || state.mode === 'tailoring_3d') {
       camera.position.x += ((state.px + 0.4) - camera.position.x) * smooth + shakeX;
       camera.position.y += ((state.py + 1.95) - camera.position.y) * smooth + shakeY;
       camera.position.z += ((state.pz + 4.1) - camera.position.z) * smooth;
       camera.lookAt(state.px, state.py + 0.95, state.pz - 0.3);
     } else {
-      const effPitch = state.insideCastle ? Math.max(state.camPitch, 0.50) : state.camPitch;
+      const effPitch = state.camPitch;
       const effDist = state.insideCastle ? Math.min(state.camDist, 8.4) : state.camDist;
       const horizDist = Math.cos(effPitch) * effDist, vertDist = Math.sin(effPitch) * effDist;
       const desiredCamX = state.px + sinCam * horizDist;
       const desiredCamZ = state.pz + cosCam * horizDist;
-      const desiredCamY = Math.max(world.getTerrainHeight(desiredCamX, desiredCamZ) + 1.35, focusY + 1.25 + vertDist);
+      const desiredCamY = Math.max(world.getWalkHeight(desiredCamX, desiredCamZ) + 1.35, focusY + 1.25 + vertDist);
 
       camera.position.x += (desiredCamX - camera.position.x) * smooth + shakeX;
       camera.position.y += (desiredCamY - camera.position.y) * smooth + shakeY;
@@ -3897,10 +3658,11 @@
       cg.mat.opacity = THREE.MathUtils.lerp(0.20, 1.0, op);
     }
 
-    updateHud();
+    updateHud();life.hud();
   }
 
-  window.__GAME_STATE__ = state;
+  life=window.winterLife({state,world,scene,camera,renderer,princess,villagers,servants,spawnFloatingText,addCamShake,evaluateAchievements,pets,keys,ITEMS,COOK_RECIPES,STORY_CHAPTERS,AUDIO,MODELS,hemiLight,sunLight,ambientLight,fillLight,cookLive,elCookQteHud,elCookNeedle,elCookQteZone,elBtnClaimChapter,openModal,closeModal,openKitchenModal,openRegionMapModal,openBackpackModal,openHandbookModal,openTailorDock,openBuildDock,openPetShopModal,service,deliverVillagerOrder,eatItemIn3D,triggerQuestGuide,toggleFoxMount,triggerJump,triggerPetalDash,addItem,addXp,getHour,isNightTime,saveProgress,updateLitCount,showToast,spawnBurst,spawnShockwave,launchFirework,spawnSkyLantern});
+  window.__GAME_STATE__=state;
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -3916,8 +3678,8 @@
     requestAnimationFrame(animate);
     const dt = Math.min(0.05, (now - lastTime) * 0.001);
     lastTime = now;
-    tick(dt, now * 0.001);
-    renderer.render(scene, camera);
+    if(document.hidden)return; tick(dt,now*.001);
+    renderer.render(scene,camera);life.rendered();
   }
   requestAnimationFrame(animate);
 })();
