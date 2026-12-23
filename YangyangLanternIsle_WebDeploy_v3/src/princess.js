@@ -174,8 +174,8 @@
     ];
 
     const mats = {
-      skin: new THREE.MeshStandardMaterial({ color: 0xf2d3be, emissive: new THREE.Color(0xd99e82), emissiveIntensity: 0.14, roughness: 0.92 }),
-      hair: new THREE.MeshStandardMaterial({ color: 0x422623, emissive: new THREE.Color(0x201012), emissiveIntensity: 0.14, roughness: 0.88 }),
+      skin: new THREE.MeshStandardMaterial({ color: 0xffe2cf, emissive: new THREE.Color(0xd99e82), emissiveIntensity: 0.26, roughness: 0.92 }),
+      hair: new THREE.MeshStandardMaterial({ color: 0x422623, emissive: new THREE.Color(0x201012), emissiveIntensity: 0.22, roughness: 0.88 }),
       cape: new THREE.MeshStandardMaterial({ color: 0x997d64, roughness: 0.88 }),
       dressTop: new THREE.MeshStandardMaterial({ color: 0x826852, roughness: 0.88 }),
       dressSkirt: new THREE.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.9 }),
@@ -268,7 +268,7 @@
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
     handGlowSprite.scale.set(1.35, 1.35, 1); handGlowSprite.position.y = -0.26; lanternPivot.add(handGlowSprite);
-    const handLight = new THREE.PointLight(0xeba848, 1.35, 9.5, 1.6);
+    const handLight = new THREE.PointLight(0xffbe59, 2.2, 11.0, 1.5);
     handLight.position.set(0.22, 0.42, 0.40); lanternPivot.add(handLight);
 
     const wateringCan = new THREE.Group();
@@ -342,7 +342,7 @@
 
     const faceShellGeo = new THREE.SphereGeometry(0.313, 28, 22, Math.PI * 0.5 - 0.82, 1.64, Math.PI * 0.25, Math.PI * 0.52);
     const faceShellMat = new THREE.MeshStandardMaterial({
-      map: faceTex, emissive: new THREE.Color(0xd9a890), emissiveMap: faceTex, emissiveIntensity: 0.16,
+      map: faceTex, emissive: new THREE.Color(0xd9a890), emissiveMap: faceTex, emissiveIntensity: 0.28,
       roughness: 0.92, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -1
     });
     const faceShell = new THREE.Mesh(faceShellGeo, faceShellMat);
@@ -568,10 +568,10 @@
 
       const flicker = 0.95 + 0.05 * Math.sin(time * 9.3);
       const glowFactor = (0.3 + 0.7 * THREE.MathUtils.clamp(oilRatio, 0, 1)) * flicker;
-      const dayScale = isDaytime ? 0.18 : 1.0;
-      handLight.intensity = 1.45 * glowFactor * dayScale;
-      handGlassMat.emissiveIntensity = (0.35 + 0.95 * glowFactor) * (isDaytime ? 0.4 : 1.0);
-      handGlowSprite.material.opacity = (0.16 + 0.42 * glowFactor) * (isDaytime ? 0.2 : 1.0);
+      const dayScale = isDaytime ? 0.35 : 1.0;
+      handLight.intensity = 2.4 * glowFactor * dayScale;
+      handGlassMat.emissiveIntensity = (0.45 + 1.05 * glowFactor) * (isDaytime ? 0.45 : 1.0);
+      handGlowSprite.material.opacity = (0.22 + 0.55 * glowFactor) * (isDaytime ? 0.30 : 1.0);
     }
 
     return {
@@ -583,7 +583,7 @@
   // Helper to sculpt chibi humanoids (NPCs & Recruited Servants)
   function buildChibiPerson(coatHex, hatHex, hairHex) {
     const g = new THREE.Group();
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf0d0bc, emissive: new THREE.Color(0xc9967a), emissiveIntensity: 0.12, roughness: 0.9 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7dbca, emissive: new THREE.Color(0xc9967a), emissiveIntensity: 0.22, roughness: 0.9 });
     const hairMat = new THREE.MeshStandardMaterial({ color: hairHex || 0x473229, roughness: 0.88 });
     const coatMat = new THREE.MeshStandardMaterial({ color: coatHex, roughness: 0.86 });
     const hatMat = new THREE.MeshStandardMaterial({ color: hatHex, roughness: 0.84 });

@@ -52,9 +52,9 @@
 
   // Eye-soothing muted mossy-sage meadow grass texture
   const grassTex = makeCanvas(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#4e7c4b';
+    ctx.fillStyle = '#68a962';
     ctx.fillRect(0, 0, w, h);
-    const tones = ['#578752', '#457044', '#5f8f58', '#4b7648', '#64945c'];
+    const tones = ['#77b86c', '#5b9a59', '#83c274', '#61a15d', '#8dc97b'];
     for (let i = 0; i < 400; i++) {
       ctx.fillStyle = tones[i % tones.length];
       ctx.globalAlpha = 0.28;
@@ -67,7 +67,7 @@
     }
     ctx.globalAlpha = 0.18;
     for (let i = 0; i < 220; i++) {
-      ctx.fillStyle = i % 2 ? '#6c9c62' : '#3c633d';
+      ctx.fillStyle = i % 2 ? '#96d180' : '#4b864f';
       ctx.fillRect((i * 53) % w, (i * 97) % h, 3, 8);
     }
   });
@@ -75,7 +75,7 @@
 
   // Warm muted earth & pebble road texture
   const dirtTex = makeCanvas(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#9e7b5c';
+    ctx.fillStyle = '#c29976';
     ctx.fillRect(0, 0, w, h);
     const edgeGrad = ctx.createLinearGradient(0, 0, w, 0);
     edgeGrad.addColorStop(0.0, 'rgba(92, 66, 46, 0.55)');
@@ -85,7 +85,7 @@
     ctx.fillStyle = edgeGrad;
     ctx.fillRect(0, 0, w, h);
 
-    const patches = ['#a88464', '#8f6d50', '#b28e6e', '#846348'];
+    const patches = ['#cca380', '#b08866', '#d6ae8b', '#a37b5b'];
     for (let i = 0; i < 240; i++) {
       ctx.fillStyle = patches[i % patches.length];
       ctx.globalAlpha = 0.26;
@@ -98,12 +98,12 @@
 
   // Warm walnut plank texture
   const woodTex = makeCanvas(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#664331';
+    ctx.fillStyle = '#7a513c';
     ctx.fillRect(0, 0, w, h);
     const planks = 4;
     const pw = w / planks;
     for (let p = 0; p < planks; p++) {
-      ctx.fillStyle = ['#6d4835', '#5f3e2d', '#754e3a', '#593929'][p % 4];
+      ctx.fillStyle = ['#825741', '#704a36', '#8c5e46', '#694432'][p % 4];
       ctx.fillRect(p * pw, 0, pw - 2, h);
       ctx.fillStyle = '#3f261b';
       ctx.fillRect((p + 1) * pw - 2, 0, 2, h);
@@ -145,10 +145,10 @@
 
   // Soft warm oatmeal-limestone plaster (zero white glare!)
   const plasterTex = makeCanvas(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#cbb79c';
+    ctx.fillStyle = '#ead8be';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 160; i++) {
-      ctx.fillStyle = i % 2 ? '#d4c1a7' : '#bfa98e';
+      ctx.fillStyle = i % 2 ? '#f2e3cc' : '#dec8aa';
       ctx.globalAlpha = 0.24;
       ctx.beginPath();
       ctx.arc((i * 83) % w, (i * 139) % h, 12 + (i % 16), 0, Math.PI * 2);
@@ -165,8 +165,8 @@
       roof: roofTex,
       castleRoof: castleRoofTex,
       plaster: plasterTex,
-      lanternGlow: makeGlowTexture('rgba(245, 205, 130, 0.72)', 'rgba(225, 150, 58, 0.36)', 'rgba(200, 115, 35, 0.08)'),
-      fireflyGlow: makeGlowTexture('rgba(235, 240, 155, 0.78)', 'rgba(180, 225, 95, 0.42)', 'rgba(130, 195, 65, 0.06)'),
+      lanternGlow: makeGlowTexture('rgba(255, 240, 185, 0.95)', 'rgba(250, 180, 72, 0.52)', 'rgba(235, 138, 42, 0.12)'),
+      fireflyGlow: makeGlowTexture('rgba(255, 255, 195, 0.95)', 'rgba(205, 245, 110, 0.56)', 'rgba(150, 225, 78, 0.10)'),
       unlitGlow: makeGlowTexture('rgba(165, 198, 235, 0.55)', 'rgba(110, 155, 215, 0.22)', 'rgba(90, 130, 200, 0.0)'),
       softSparkle: makeGlowTexture('rgba(245, 220, 155, 0.75)', 'rgba(225, 165, 110, 0.34)', 'rgba(195, 125, 90, 0.05)')
     }

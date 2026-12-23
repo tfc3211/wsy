@@ -326,11 +326,11 @@
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position;
       const colors = new Float32Array(pos.count * 3);
-      const cGrass = new THREE.Color('#4f7d4c');
-      const cLush = new THREE.Color('#3e6942');
-      const cMeadow = new THREE.Color('#608c56');
-      const cCliff = new THREE.Color('#6e6562');
-      const cSand = new THREE.Color('#c7ae85');
+      const cGrass = new THREE.Color('#63a35d');
+      const cLush = new THREE.Color('#4f8a52');
+      const cMeadow = new THREE.Color('#76b569');
+      const cCliff = new THREE.Color('#857c78');
+      const cSand = new THREE.Color('#ebd0a2');
       const tmp = new THREE.Color();
 
       for (let i = 0; i < pos.count; i++) {
@@ -361,8 +361,8 @@
     const waterUniforms = {
       uTime: { value: 0 },
       uNightMix: { value: 0 },
-      uShallow: { value: new THREE.Color('#3b9499') },
-      uDeep: { value: new THREE.Color('#215d75') },
+      uShallow: { value: new THREE.Color('#55c7c8') },
+      uDeep: { value: new THREE.Color('#2c829e') },
       uSunset: { value: new THREE.Color('#d4965a') },
       uHaze: { value: new THREE.Color('#9c6874') }
     };
@@ -451,7 +451,7 @@
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xdca946, roughness: 0.38, metalness: 0.6 });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x54362d, roughness: 0.9 });
     const warmWindowMat = new THREE.MeshStandardMaterial({
-      color: 0xebc478, emissive: new THREE.Color(0xd9882b), emissiveIntensity: 0.95, roughness: 0.4
+      color: 0xebc478, emissive: new THREE.Color(0xd9882b), emissiveIntensity: 1.4, roughness: 0.4
     });
 
     // 5. ROADS
@@ -951,7 +951,7 @@
       const plateMatMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 16), new THREE.MeshStandardMaterial({ color: 0xeae4da, roughness: 0.4 }));
       plateMatMesh.position.set(-3.3, fy + 0.90, -42.2); cg.add(plateMatMesh);
 
-      const kitchenLight = new THREE.PointLight(0xe69f4c, 1.35, 10.5, 1.5);
+      const kitchenLight = new THREE.PointLight(0xffb55c, 2.3, 12.0, 1.4);
       kitchenLight.position.set(-4.8, fy + 3.0, -42.5); cg.add(kitchenLight);
 
       // East Wing Bedroom & Loom
@@ -978,7 +978,7 @@
       loomGroup.add(spinWheel); loomRig.wheelMesh = spinWheel;
       cg.add(loomGroup);
 
-      const bedroomLight = new THREE.PointLight(0xe6a67e, 1.25, 10.5, 1.5);
+      const bedroomLight = new THREE.PointLight(0xffbe94, 2.1, 12.0, 1.4);
       bedroomLight.position.set(4.5, fy + 3.0, -41.5); cg.add(bedroomLight);
       worldGroup.add(cg);
 
@@ -1002,7 +1002,7 @@
       trunk.position.set(0, 1.2, 0); trunk.castShadow = true; tg.add(trunk);
 
       const puffs = [[0, 3.7, 0, 1.45], [-1.0, 3.3, 0.4, 1.12], [1.0, 3.35, 0.3, 1.1], [0.25, 3.4, -0.9, 1.15], [-0.7, 3.4, -0.75, 1.05], [-0.2, 3.18, 1.0, 1.05]];
-      const topPink = new THREE.Color('#e6aebf'), midPink = new THREE.Color('#cf7698'), deepPink = new THREE.Color('#a84d70'), cTmp = new THREE.Color();
+      const topPink = new THREE.Color('#f7c8d6'), midPink = new THREE.Color('#e68fb0'), deepPink = new THREE.Color('#c26188'), cTmp = new THREE.Color();
       puffs.forEach(([px, py, pz, pr]) => {
         const pGeo = new THREE.SphereGeometry(pr, 12, 10);
         const pos = pGeo.attributes.position, cols = new Float32Array(pos.count * 3);
@@ -1027,9 +1027,9 @@
     }
 
     const pineMats = [
-      new THREE.MeshStandardMaterial({ color: 0x295742, roughness: 0.9 }),
-      new THREE.MeshStandardMaterial({ color: 0x32664e, roughness: 0.9 }),
-      new THREE.MeshStandardMaterial({ color: 0x214736, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0x356e54, roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: 0x417d60, roughness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: 0x2c5c46, roughness: 0.9 })
     ];
     function addPineTree(x, z, scale, toneIdx) {
       const y = getTerrainHeight(x, z) - 0.1;
@@ -1111,7 +1111,7 @@
 
     const pointLightPool = [];
     for (let i = 0; i < 7; i++) {
-      const pl = new THREE.PointLight(0xe6a044, 0, 11.0, 1.7);
+      const pl = new THREE.PointLight(0xffb44d, 0, 13.0, 1.55);
       worldGroup.add(pl); pointLightPool.push(pl);
     }
 

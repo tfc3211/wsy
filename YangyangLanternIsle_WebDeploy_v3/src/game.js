@@ -21,22 +21,22 @@
     renderer.outputEncoding = THREE.sRGBEncoding;
   }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82; // Soft eye-comfort default exposure!
+  renderer.toneMappingExposure = 1.12; // Bright clear daylight default exposure
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x78566e, 0.0042);
+  scene.fog = new THREE.FogExp2(0x9bcce6, 0.0036);
 
   const camera = new THREE.PerspectiveCamera(43, window.innerWidth / window.innerHeight, 0.25, 420);
 
-  // EYE-COMFORT SOFT LIGHTING
-  const ambientLight = new THREE.AmbientLight(0xc2a6c4, 0.44);
+  // BRIGHT BALANCED LIGHTING
+  const ambientLight = new THREE.AmbientLight(0xdec8e0, 0.62);
   scene.add(ambientLight);
-  const hemiLight = new THREE.HemisphereLight(0xd4a8c4, 0x4b6e53, 0.94);
+  const hemiLight = new THREE.HemisphereLight(0xf2d0e6, 0x628c6b, 1.38);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xeba86e, 1.25);
+  const sunLight = new THREE.DirectionalLight(0xffcb96, 1.88);
   sunLight.position.set(28, 24, -36);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
@@ -51,8 +51,8 @@
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  const fillLight = new THREE.DirectionalLight(0x9e76a6, 0.32);
-  fillLight.position.set(-24, 15, 30);
+  const fillLight = new THREE.DirectionalLight(0xc2a2d4, 0.62);
+  fillLight.position.set(-24, 18, -22);
   scene.add(fillLight);
 
   // BUILD WORLD, PRINCESS, 7 NPCs, 4 SERVANTS & 4 PETS
@@ -236,7 +236,7 @@
     day: 1,
     clockMinutes: 9 * 60 + 20, // Start in gentle morning daylight so colors feel natural & activities are clear!
     portraitCam: false,
-    brightnessIdx: 0, // 0: 柔光(0.82), 1: 护眼暗调(0.70), 2: 清爽标准(0.93)
+    brightnessIdx: 0, // 0: 明亮(1.12), 1: 柔光(0.96), 2: 通透增亮(1.28)
 
     px: -1.1,
     py: world.getWalkHeight(-1.1, 28.8),
@@ -1998,9 +1998,9 @@
 
   // Eye-Comfort Brightness Presets!
   const BRIGHTNESS_MODES = [
-    { label: '👁️ 柔光', exp: 0.82, filter: 'none' },
-    { label: '🌙 护眼暗调', exp: 0.70, filter: 'brightness(0.90) sepia(0.08)' },
-    { label: '☀️ 自然', exp: 0.92, filter: 'none' }
+    { label: '☀️ 明亮', exp: 1.12, filter: 'none' },
+    { label: '👁️ 柔光', exp: 0.96, filter: 'none' },
+    { label: '✨ 通透增亮', exp: 1.28, filter: 'brightness(1.05)' }
   ];
   document.getElementById('btn-brightness').onclick = () => {
     state.brightnessIdx = (state.brightnessIdx + 1) % BRIGHTNESS_MODES.length;
@@ -2008,7 +2008,7 @@
     renderer.toneMappingExposure = bm.exp;
     canvas.style.filter = bm.filter;
     document.getElementById('btn-brightness').textContent = bm.label;
-    showToast(`已切换画面护眼档位：${bm.label}`);
+    showToast(`已切换画面亮度档位：${bm.label}`);
   };
 
   elQuestClaim.onclick = () => {
@@ -2272,13 +2272,13 @@
 
   // EYE-COMFORT 24H ATMOSPHERE (Low-glare muted sky tones — ZERO harsh bright white!)
   const PALETTES_24H = [
-    { h: 0.0,   top: '#181b38', mid: '#2c274c', hor: '#4e3954', sun: '#8288bf', fog: '#201e3b', cloud: '#352f54', sunInt: 0.65, hemiInt: 0.72, star: 0.92, glow: 0.12 },
-    { h: 6.5,   top: '#435e8c', mid: '#9e6f88', hor: '#cfa07e', sun: '#d9aa82', fog: '#8f7284', cloud: '#cfb3a0', sunInt: 1.05, hemiInt: 0.88, star: 0.15, glow: 0.55 },
-    { h: 10.5,  top: '#4876a6', mid: '#7aa5c2', hor: '#b8ccd4', sun: '#e0cfa8', fog: '#7ea2b5', cloud: '#d9d0c1', sunInt: 1.22, hemiInt: 0.96, star: 0.0, glow: 0.42 },
-    { h: 15.5,  top: '#4a72a0', mid: '#7da2bd', hor: '#cfbda0', sun: '#dec69b', fog: '#8fa3b2', cloud: '#d9cbb8', sunInt: 1.18, hemiInt: 0.94, star: 0.0, glow: 0.48 },
-    { h: 18.25, top: '#473968', mid: '#a65c72', hor: '#d4945a', sun: '#d99862', fog: '#7a5268', cloud: '#c98e79', sunInt: 1.05, hemiInt: 0.86, star: 0.30, glow: 0.68 },
-    { h: 20.5,  top: '#1c1f40', mid: '#342c57', hor: '#5c3e59', sun: '#8288bf', fog: '#232142', cloud: '#3a3259', sunInt: 0.68, hemiInt: 0.74, star: 0.92, glow: 0.15 },
-    { h: 24.0,  top: '#181b38', mid: '#2c274c', hor: '#4e3954', sun: '#8288bf', fog: '#201e3b', cloud: '#352f54', sunInt: 0.65, hemiInt: 0.72, star: 0.92, glow: 0.12 }
+    { h: 0.0,   top: '#242959', mid: '#453b73', hor: '#7a5878', sun: '#a8afe8', fog: '#2d2b57', cloud: '#4a4375', sunInt: 0.95, hemiInt: 1.08, star: 0.95, glow: 0.20 },
+    { h: 6.5,   top: '#5278b0', mid: '#c48ca8', hor: '#f5c29d', sun: '#ffca99', fog: '#ad8ba0', cloud: '#f2d3c2', sunInt: 1.52, hemiInt: 1.28, star: 0.12, glow: 0.68 },
+    { h: 10.5,  top: '#4890d9', mid: '#84c2ed', hor: '#d4edfa', sun: '#fff2d6', fog: '#9bcce6', cloud: '#f5f0e8', sunInt: 2.08, hemiInt: 1.48, star: 0.0,  glow: 0.50 },
+    { h: 15.5,  top: '#4f8bd1', mid: '#8bc0e6', hor: '#f5dfb8', sun: '#ffe3b0', fog: '#b0c9dc', cloud: '#f5ede0', sunInt: 1.98, hemiInt: 1.42, star: 0.0,  glow: 0.58 },
+    { h: 18.25, top: '#5a4985', mid: '#cc6f88', hor: '#f5b270', sun: '#ffba7a', fog: '#96647e', cloud: '#eba892', sunInt: 1.72, hemiInt: 1.28, star: 0.28, glow: 0.80 },
+    { h: 20.5,  top: '#282d61', mid: '#4d417d', hor: '#855c7a', sun: '#a8afe8', fog: '#32305e', cloud: '#50477a', sunInt: 0.98, hemiInt: 1.12, star: 0.95, glow: 0.22 },
+    { h: 24.0,  top: '#242959', mid: '#453b73', hor: '#7a5878', sun: '#a8afe8', fog: '#2d2b57', cloud: '#4a4375', sunInt: 0.95, hemiInt: 1.08, star: 0.95, glow: 0.20 }
   ];
   const cA = new THREE.Color(), cB = new THREE.Color();
   function lerpHex(a, b, t, out) { cA.set(a); cB.set(b); return out.copy(cA).lerp(cB, t); }
@@ -2311,14 +2311,14 @@
     hemiLight.intensity = THREE.MathUtils.lerp(p0.hemiInt, p1.hemiInt, t);
 
     const sunAngle = ((hour - 6.0) / 12.0) * Math.PI;
-    sunLight.position.set(state.px + Math.cos(sunAngle) * 28, state.py + Math.max(12, Math.sin(sunAngle) * 30), state.pz - 28);
+    sunLight.position.set(state.px + Math.cos(sunAngle) * 26, state.py + Math.max(18, Math.sin(sunAngle) * 32), state.pz + 20);
     sunLight.target.position.set(state.px, state.py, state.pz);
     sunLight.target.updateMatrixWorld();
 
     world.windmillSails.rotation.z = -time * 0.55;
     world.fountainInfo.star.rotation.y = time * 1.3;
     world.boatGroup.position.y = 0.08 + Math.sin(time * 1.6) * 0.04;
-    world.lighthouseGlow.material.opacity = isNight ? (0.45 + 0.2 * Math.sin(time * 1.8)) : 0.12;
+    world.lighthouseGlow.material.opacity = isNight ? (0.72 + 0.22 * Math.sin(time * 1.8)) : 0.22;
 
     // Animate donated fish swimming inside the 3D Museum Aquarium Tank!
     world.museumDisplayState.fishSwimmers.forEach((sw, idx) => {
@@ -2736,8 +2736,8 @@
     for (const lan of world.lanterns) {
       if (lan.lit) {
         const strength = (0.35 + 0.65 * lan.oil) * (0.94 + 0.06 * Math.sin(time * 7.5 + lan.phase)) * (isDaytime ? 0.25 : 1.0);
-        lan.glassMat.color.setHex(0xf0ce86); lan.glassMat.emissive.setHex(0xd98626); lan.glassMat.emissiveIntensity = 1.15 * strength;
-        lan.glowSprite.material.opacity = 0.62 * strength; lan.poolMat.opacity = isDaytime ? 0.03 : 0.28 * strength; lan.unlitSprite.material.opacity = 0.0;
+        lan.glassMat.color.setHex(0xf0ce86); lan.glassMat.emissive.setHex(0xd98626); lan.glassMat.emissiveIntensity = 1.65 * strength;
+        lan.glowSprite.material.opacity = 0.85 * strength; lan.poolMat.opacity = isDaytime ? 0.06 : 0.42 * strength; lan.unlitSprite.material.opacity = 0.0;
       } else {
         lan.glassMat.color.setHex(0x5c6a80); lan.glassMat.emissiveIntensity = 0.0;
         lan.glowSprite.material.opacity = 0.0; lan.poolMat.opacity = 0.0;
@@ -2747,7 +2747,7 @@
     const litSorted = world.lanterns.filter((l) => l.lit).sort((a, b) => ((a.x - state.px) ** 2 + (a.z - state.pz) ** 2) - ((b.x - state.px) ** 2 + (b.z - state.pz) ** 2));
     for (let i = 0; i < world.pointLightPool.length; i++) {
       const pl = world.pointLightPool[i];
-      if (i < litSorted.length && !isDaytime) { pl.position.copy(litSorted[i].lightPos); pl.intensity = 1.45 * (0.4 + 0.6 * litSorted[i].oil); }
+      if (i < litSorted.length && !isDaytime) { pl.position.copy(litSorted[i].lightPos); pl.intensity = 2.4 * (0.45 + 0.55 * litSorted[i].oil); }
       else pl.intensity = 0;
     }
 
