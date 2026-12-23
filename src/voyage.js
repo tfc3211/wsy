@@ -27,7 +27,7 @@ window.VOYAGE=(()=>{
   function person(id,name,x,z,c,style='straw',y=world.getWalkHeight(x,z)){
     const g=ISLE_PRINCESS.buildChibiPerson(c,id==='zzj'?0x293644:cream,0x372826,style)
     scene.add(g);g.position.set(x,y,z)
-    const v={id,name,role:id,region:'region_home',x,y,z,homeRot:0,group:g,hopTimer:0,phase:villagers.length*1.45}
+    const v={id,name,role:id,region:'region_home',x,y,z,homeX:x,homeZ:z,homeRot:0,group:g,hopTimer:0,phase:villagers.length*1.45}
     villagers.push(v);return v
   }
   function fir(g,x,z,s=1,fancy=false){
@@ -224,7 +224,8 @@ window.VOYAGE=(()=>{
       world.colliders.push({x:X+9,z:Z-8,r:2.84})
     }
     if(k>0)site('ritual',X+9,Z-5,['','许愿','潮汐拾珠','磨坊烘焙'][k],{k,radius:3.5})
-    const npc=person('host'+k,['泉守 · 阿霁','巫女 · 枝枝','潜水员 · 沐白','磨坊主 · 橙子'][k],X+2,Z+23,[blue,red,green,oak][k],k%2?'straw':'cone');npc.isle=k
+    const npc=person('host'+k,['泉守 · 阿霁','巫女 · 枝枝','潜水员 · 沐白','磨坊主 · 橙子'][k],X+2,Z+23,[blue,red,green,oak][k],k%2?'straw':'cone')
+    npc.isle=k;npc.socialX=X+7.5;npc.socialZ=Z-3.5;npc.houseX=X-6.5;npc.houseZ=Z+11.2
     for(const [i,[x,z]] of [[-19,0],[0,-19],[19,0]].entries()){
      const a=group(g,x,ground(x,z),z)
      pole(a,0,.43,0,.53,.86,wood);pole(a,0,.92,0,.69,.18,gold)

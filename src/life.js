@@ -1118,7 +1118,61 @@ window.winterLife=function(ctx){
     toast('已升级为【雪绒御寒披风】！抗寒大幅提升')
    },!canFur)
   }
-  if(v.isle!=null){const k=v.isle;line=['松脂要趁雪还松软的时候捡。','花瓣落地之前，铃声会把它托住。','潮水倒退的时候，记得也把颜色倒过来。','风吹过磨坊时，你会听见最轻的那声。'][k];option('挑战环岛赛',beginRace);option('问铃声',()=>say(v,'按这个顺序去敲。'+clues[k].map(i=>colors[i]).join('、')+'。蓝在西，橙在北，紫在东。'))}
+  if(v.isle!=null){
+   const k=v.isle
+   line=['雾凇雪谷的温泉冒着白气呢，今天想泡汤还是听听雪谷的新鲜事？','樱雨原今天风很软，花瓣飘满鸟居，来逛逛岛上大家的故事吧。','退潮后的珊瑚湾最热闹，礁石缝里藏着海湾的小秘密呢。','琥珀森的磨坊刚飘出栗子香，林子里今天可热闹啦。'][k]
+   const isleStories=[
+    [
+     {title:'雪谷温泉夜话',text:'雪山邮差霜铃刚背回一封没写收件人的暖手信，大家正围着温泉猜是谁寄的呢。',choices:[
+      ['拆开念给大家听',()=>{s.mood=clamp(s.mood+18);s.coins+=55;add('tea',1);record('在雾凇雪谷读了一封写给所有冬日旅人的匿名信。');say(v,'原来是去年在这里泡过汤的旅人写的：“愿每个怕冷的人，都能找到一池热汤。”大家听完都笑暖了！')}],
+      ['添一勺松脂煮姜茶请大家喝',()=>{s.mood=clamp(s.mood+16);add('salve',1);xp(26);record('在雾凇雪谷和大家围着热汤分了一锅松香姜茶。');say(v,'这锅姜茶一端出来，白榆连冰兔都顾不上雕了！这罐暖膏送你。')}]
+     ]},
+     {title:'雪橇坡的迷你比赛',text:'雪橇手冬生和司炉人小烬打赌谁能先滑到雪松树下，拉着你当裁判呢！',choices:[
+      ['大喊三二一替他们起跑',()=>{s.coins+=65;xp(24);say(v,'哈哈俩人同时冲线摔进雪堆里，笑声把树梢的雪都震下来啦！给裁判的辛苦费！')}],
+      ['干脆自己也滑一趟',()=>{s.mood=clamp(s.mood+20);add('resin',2);say(v,'哇扬扬滑得比冬生还稳！顺手还捡到两块亮晶晶的雪松脂。')}]
+     ]}
+    ],
+    [
+     {title:'樱花树下的风铃茶会',text:'和果子匠糯团刚蒸好三色团子，小提琴手鹿音正调弦，问你想先帮哪边？',choices:[
+      ['帮糯团串樱花团子',()=>{s.mood=clamp(s.mood+18);add('bun',2);s.coins+=45;record('在樱雨原的樱花树下帮糯团串了三色团子。');say(v,'沾着花瓣的团子最甜啦！这两盒热乎点心塞你包里。')}],
+      ['坐下来给鹿音打节拍',()=>{s.mood=clamp(s.mood+20);add('bloom',2);xp(28);record('在樱雨原听着风铃和小提琴，接住了一整片落樱。');say(v,'连风铃少年都跟着拍起手来，风刚好替她补上了那一拍！')}]
+     ]},
+     {title:'追花摄影师的胶片',text:'赏樱旅人清晏的相机只剩最后一张胶片，想拍下樱雨原最动人的一瞬间。',choices:[
+      ['提着灯笼站在鸟居前当主角',()=>{s.mood=clamp(s.mood+20);s.coins+=60;record('在樱雨原的鸟居下，为清晏留住了最后一张胶片。');say(v,'咔嚓！清晏说洗出来第一张明信片就寄去你的城堡邮箱！')}],
+      ['拉上全岛伙伴拍大合照',()=>{s.mood=clamp(s.mood+22);add('perfume',1);xp(30);say(v,'茶师、花笺师和风铃全都跑进镜头里，这张合照肯定能暖一整年！')}]
+     ]}
+    ],
+    [
+     {title:'退潮时的礁石音乐会',text:'大退潮露出了平时看不见的蓝礁石，贝壳琴师汐音想邀你一起听海湾唱歌。',choices:[
+      ['捡两枚彩贝当打击乐合奏',()=>{s.mood=clamp(s.mood+18);add('shell',2);s.coins+=55;record('在珊瑚湾退潮的礁石上，用彩贝和汐音合奏了海浪曲。');say(v,'清脆的贝壳声和海浪叠在一起，连救生员阿岚都忍不住哼起来了！')}],
+      ['帮青螺把潮汐声画进手账',()=>{s.mood=clamp(s.mood+18);add('pearl',1);xp(28);say(v,'青螺高兴坏了，把刚才捡到的一颗圆润海珍珠送给你当书签！')}]
+     ]},
+     {title:'海盐番茄试吃大会',text:'盐工夏叔新晒了一批七日海盐，正拉着潜水师沫沫和大家试吃海盐番茄呢。',choices:[
+      ['撒一大撮海盐大口尝鲜',()=>{s.mood=clamp(s.mood+16);s.coins+=60;add('tomato',2);say(v,'又甜又鲜！夏叔乐得合不拢嘴，硬塞了两个大番茄给你带回去做菜。')}],
+      ['建议调一杯海盐莓果冰饮',()=>{s.mood=clamp(s.mood+20);xp(26);add('bait',2);say(v,'沫沫一口气喝了两大杯，说回头一定要把配方告诉星灯古港的暮里！')}]
+     ]}
+    ],
+    [
+     {title:'磨坊的枫糖栗子炉',text:'烘焙师暖栗刚打开磨坊烤炉，焦甜的枫糖栗子香把林子里的小松鼠和岛民都引来了！',choices:[
+      ['帮暖栗一起刷枫糖浆',()=>{s.mood=clamp(s.mood+18);add('maple',2);s.coins+=55;record('在琥珀森的磨坊旁刷着枫糖浆，烤出了香甜栗子饼。');say(v,'油亮亮的枫糖一刷上去，整座磨坊都像发着金光一样暖！')}],
+      ['分两颗栗子给偷看的小松鼠',()=>{s.mood=clamp(s.mood+22);add('apple',2);xp(28);say(v,'小松鼠抱着栗子一溜烟跑了，结果衔回来两颗红彤彤的大苹果放在你脚边！')}]
+     ]},
+     {title:'慢信小路的奇遇',text:'林间信使枫叶在红叶堆里发现了一只褪色的木雕小船，问你要不要一起找主人。',choices:[
+      ['拿去问木雕师简朴叔',()=>{s.mood=clamp(s.mood+18);s.coins+=65;record('在琥珀森帮简朴叔找回了年轻时刻的木雕小船。');say(v,'简朴叔摸着船身笑了好久，原来那是他二十年前刻给自己的出海梦。')}],
+      ['系上一片红枫放进溪水漂流',()=>{s.mood=clamp(s.mood+20);add('wood',3);xp(26);say(v,'小船载着红叶顺水飘远了，猎人阿隼说它一定会漂到有缘人手边。')}]
+     ]}
+    ]
+   ]
+   if(!L.daily['isleStory'+k]){
+    const st=isleStories[k][(s.day+k)%isleStories[k].length]
+    option('✨ 岛上小剧场 · '+st.title,()=>{
+     L.daily['isleStory'+k]=true;aff(v,6)
+     say(v,st.text,st.choices.map(([cTxt,fn])=>[cTxt,()=>{fn();save()}]))
+    })
+   }
+   option('挑战环岛赛',beginRace)
+   option('问铃声',()=>say(v,'按这个顺序去敲。'+clues[k].map(i=>colors[i]).join('、')+'。蓝在西，橙在北，紫在东。'))
+  }
 
   if(zz){
    if(L.stage===1){line='那封信少了四行。我试着修好收信机，可线圈的木架碎了。';option('我去找言初',()=>{advance();say(v,'他在南边的小路旁，带上三块暖木。')})}
@@ -1906,7 +1960,7 @@ window.winterLife=function(ctx){
    visibleVillagers.push(v)
    v.chatT=max(0,(v.chatT||0)-dt)
    const face=d<3.2
-   let anchorX=v.homeX,anchorZ=v.homeZ
+   let anchorX=v.homeX??v.x,anchorZ=v.homeZ??v.z
    if(v.houseX!=null){
     if(night()||badWth){anchorX=v.houseX;anchorZ=v.houseZ}
     else if(hNow>=12.5&&hNow<18&&v.socialX!=null){anchorX=v.socialX;anchorZ=v.socialZ}
@@ -1918,8 +1972,9 @@ window.winterLife=function(ctx){
     if(v.roamX==null){
      v.roamWait-=dt
      if(v.roamWait<=0){
-      const rMax=(night()||badWth)?2.2:4.6
-      const [rx,rz]=pickRoamSpot(anchorX,anchorZ,1.4,rMax)
+      const isVoyage=v.town>=4||v.isle!=null
+      const rMax=(night()||badWth)?2.6:(isVoyage?6.4:4.6)
+      const [rx,rz]=pickRoamSpot(anchorX,anchorZ,1.5,rMax)
       v.roamX=rx;v.roamZ=rz
      }
     }
