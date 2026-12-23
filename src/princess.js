@@ -6,11 +6,11 @@
     ctx.clearRect(0, 0, w, h);
 
     // Warm soft peach skin (never overexposed white)
-    ctx.fillStyle = '#efd0bc';
+    ctx.fillStyle = expr === 'cold' ? '#ead2cb' : expr === 'sick' ? '#edd0c0' : '#efd0bc';
     ctx.fillRect(0, 0, w, h);
 
     const topGrad = ctx.createLinearGradient(0, 0, 0, h);
-    topGrad.addColorStop(0.0, 'rgba(210, 152, 128, 0.28)');
+    topGrad.addColorStop(0.0, expr === 'cold' ? 'rgba(168, 175, 208, 0.28)' : 'rgba(210, 152, 128, 0.28)');
     topGrad.addColorStop(0.25, 'rgba(239, 208, 188, 0.0)');
     topGrad.addColorStop(0.82, 'rgba(239, 208, 188, 0.0)');
     topGrad.addColorStop(1.0, 'rgba(210, 148, 128, 0.22)');
@@ -19,31 +19,53 @@
 
     [138, 374].forEach((cx) => {
       const cy = 236;
-      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 56);
-      const hot = expr === 'delight';
-      g.addColorStop(0.0, hot ? 'rgba(235, 105, 132, 0.72)' : 'rgba(230, 124, 142, 0.52)');
-      g.addColorStop(0.6, 'rgba(235, 140, 156, 0.20)');
+      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, expr === 'sick' ? 72 : 56);
+      const hot = expr === 'delight' || expr === 'sick';
+      const cold = expr === 'cold';
+      g.addColorStop(0.0, expr === 'sick' ? 'rgba(235, 92, 112, 0.78)' : cold ? 'rgba(222, 116, 148, 0.62)' : hot ? 'rgba(235, 105, 132, 0.72)' : 'rgba(230, 124, 142, 0.52)');
+      g.addColorStop(0.6, expr === 'sick' ? 'rgba(235, 118, 134, 0.34)' : 'rgba(235, 140, 156, 0.20)');
       g.addColorStop(1.0, 'rgba(235, 150, 165, 0.0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 56, 36, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, expr === 'sick' ? 68 : 56, expr === 'sick' ? 42 : 36, 0, 0, Math.PI * 2);
       ctx.fill();
     });
+
+    if (expr === 'sick') {
+      const fg = ctx.createRadialGradient(256, 224, 6, 256, 224, 88);
+      fg.addColorStop(0.0, 'rgba(232, 102, 118, 0.34)');
+      fg.addColorStop(1.0, 'rgba(232, 102, 118, 0.0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.ellipse(256, 224, 88, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.strokeStyle = '#5c362e';
     ctx.lineWidth = 5.5;
     ctx.lineCap = 'round';
     [-1, 1].forEach((s) => {
       const ex = 256 + s * 96;
-      const ey = expr === 'delight' ? 122 : expr === 'sleepy' ? 136 : 130;
+      const troubled = ['cold', 'hungry', 'sick', 'tired', 'sad'].includes(expr);
+      const ey = expr === 'delight' ? 122 : expr === 'sleepy' ? 136 : troubled ? 128 : 130;
       ctx.beginPath();
-      ctx.moveTo(ex - s * 28, ey + (expr === 'sleepy' ? -3 : 4));
-      ctx.quadraticCurveTo(ex, ey - 9, ex + s * 26, ey + 5);
+      if (troubled) {
+        // Worried / upturned inner eyebrows
+        ctx.moveTo(ex - s * 28, ey - 8);
+        ctx.quadraticCurveTo(ex, ey - 3, ex + s * 26, ey + 9);
+      } else if (expr === 'hurt') {
+        // Brave furrowed wincing brows
+        ctx.moveTo(ex - s * 26, ey + 7);
+        ctx.quadraticCurveTo(ex, ey - 4, ex + s * 26, ey - 6);
+      } else {
+        ctx.moveTo(ex - s * 28, ey + (expr === 'sleepy' ? -3 : 4));
+        ctx.quadraticCurveTo(ex, ey - 9, ex + s * 26, ey + 5);
+      }
       ctx.stroke();
     });
 
     function drawAnimeEye(cx, cy, side, mode) {
-      if (mode === 'blink' || mode === 'sleepy') {
+      if (mode === 'blink' || mode === 'sleepy' || mode === 'tired') {
         ctx.strokeStyle = '#3d2020';
         ctx.lineWidth = 8.5;
         ctx.lineCap = 'round';
@@ -51,10 +73,26 @@
         if (mode === 'sleepy') {
           ctx.moveTo(cx - 34, cy - 2);
           ctx.quadraticCurveTo(cx, cy + 16, cx + 34, cy - 2);
+        } else if (mode === 'tired') {
+          ctx.moveTo(cx - 34, cy + 4);
+          ctx.quadraticCurveTo(cx, cy + 18, cx + 34, cy + 2);
         } else {
           ctx.moveTo(cx - 34, cy + 6);
           ctx.quadraticCurveTo(cx, cy - 14, cx + 34, cy + 6);
         }
+        ctx.stroke();
+        return;
+      }
+
+      if (mode === 'wince') {
+        ctx.strokeStyle = '#3b1e1f';
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, cy - 12);
+        ctx.lineTo(cx + side * 14, cy + 2);
+        ctx.lineTo(cx - 28, cy + 16);
         ctx.stroke();
         return;
       }
@@ -70,24 +108,31 @@
         return;
       }
 
+      ctx.save();
+      if (mode === 'half_lid') {
+        ctx.beginPath();
+        ctx.rect(cx - 48, cy - 8, 96, 62);
+        ctx.clip();
+      }
+
       ctx.fillStyle = '#f5ede8';
       ctx.beginPath();
       ctx.ellipse(cx, cy + 2, 41, 44, 0, 0, Math.PI * 2);
       ctx.fill();
 
       const irisGrad = ctx.createLinearGradient(cx, cy - 36, cx, cy + 40);
-      irisGrad.addColorStop(0.0, '#361a24');
-      irisGrad.addColorStop(0.42, '#663044');
+      irisGrad.addColorStop(0.0, mode === 'cold' ? '#2c223b' : '#361a24');
+      irisGrad.addColorStop(0.42, mode === 'cold' ? '#563a64' : '#663044');
       irisGrad.addColorStop(0.78, '#ab5668');
       irisGrad.addColorStop(1.0, '#e38f88');
       ctx.fillStyle = irisGrad;
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 3, 33, 38, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + (mode === 'sad' ? 6 : 3), mode === 'cold' ? 30 : 33, mode === 'cold' ? 35 : 38, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#26111a';
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 3, 17, 20, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + (mode === 'sad' ? 6 : 3), mode === 'cold' ? 14 : 17, mode === 'cold' ? 17 : 20, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#f7f2ed';
@@ -96,15 +141,26 @@
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(cx + side * 14, cy + 16, 5.5, 0, Math.PI * 2);
+      ctx.arc(cx + side * 14, cy + 16, mode === 'cold' ? 7.2 : 5.5, 0, Math.PI * 2);
       ctx.fill();
+      if (mode === 'cold') {
+        ctx.beginPath();
+        ctx.arc(cx - side * 16, cy + 20, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
 
       ctx.strokeStyle = '#301719';
       ctx.lineWidth = 11.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(cx - 42, cy - 6);
-      ctx.quadraticCurveTo(cx, cy - 48, cx + 42, cy - 4);
+      if (mode === 'half_lid') {
+        ctx.moveTo(cx - 42, cy - 6);
+        ctx.quadraticCurveTo(cx, cy - 12, cx + 42, cy - 4);
+      } else {
+        ctx.moveTo(cx - 42, cy - 6);
+        ctx.quadraticCurveTo(cx, cy - 48, cx + 42, cy - 4);
+      }
       ctx.stroke();
     }
 
@@ -120,15 +176,41 @@
     } else if (expr === 'sleepy') {
       drawAnimeEye(162, 192, -1, 'sleepy');
       drawAnimeEye(350, 192, 1, 'sleepy');
+    } else if (expr === 'tired') {
+      drawAnimeEye(162, 192, -1, 'tired');
+      drawAnimeEye(350, 192, 1, 'tired');
+    } else if (expr === 'sick' || expr === 'hungry') {
+      drawAnimeEye(162, 190, -1, 'half_lid');
+      drawAnimeEye(350, 190, 1, 'half_lid');
+    } else if (expr === 'cold') {
+      drawAnimeEye(162, 188, -1, 'cold');
+      drawAnimeEye(350, 188, 1, 'cold');
+    } else if (expr === 'hurt') {
+      drawAnimeEye(162, 188, -1, 'wince');
+      drawAnimeEye(350, 188, 1, 'normal');
+    } else if (expr === 'sad') {
+      drawAnimeEye(162, 190, -1, 'sad');
+      drawAnimeEye(350, 190, 1, 'sad');
     } else {
       drawAnimeEye(162, 188, -1, 'normal');
       drawAnimeEye(350, 188, 1, 'normal');
     }
 
-    ctx.fillStyle = 'rgba(188, 120, 106, 0.55)';
+    ctx.fillStyle = expr === 'cold' ? 'rgba(222, 96, 118, 0.78)' : 'rgba(188, 120, 106, 0.55)';
     ctx.beginPath();
-    ctx.ellipse(256, 232, 3.8, 2.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(256, 232, expr === 'cold' ? 5.6 : 3.8, expr === 'cold' ? 4.2 : 2.8, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    if (['tired', 'hungry'].includes(expr)) {
+      // Cute anime sweat drop on temple
+      ctx.fillStyle = 'rgba(142, 218, 252, 0.85)';
+      ctx.beginPath();
+      ctx.moveTo(418, 134);
+      ctx.quadraticCurveTo(430, 156, 424, 166);
+      ctx.arc(418, 166, 7, 0, Math.PI);
+      ctx.quadraticCurveTo(412, 156, 418, 134);
+      ctx.fill();
+    }
 
     if (expr === 'delight' || expr === 'wink') {
       ctx.fillStyle = '#d96272';
@@ -140,6 +222,34 @@
       ctx.quadraticCurveTo(275, 296, 256, 296);
       ctx.quadraticCurveTo(237, 296, 232, 265);
       ctx.fill();
+      ctx.stroke();
+    } else if (expr === 'cold' || expr === 'sick') {
+      // Quivering wavy mouth
+      ctx.strokeStyle = '#733539';
+      ctx.lineWidth = 5.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(234, 276);
+      ctx.quadraticCurveTo(245, 268, 256, 276);
+      ctx.quadraticCurveTo(267, 283, 278, 274);
+      ctx.stroke();
+    } else if (expr === 'tired') {
+      // Panting small oval mouth
+      ctx.fillStyle = '#c86472';
+      ctx.strokeStyle = '#662d32';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.ellipse(256, 277, 11, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (['hungry', 'sad', 'hurt'].includes(expr)) {
+      // Downturned pouty / wince mouth
+      ctx.strokeStyle = '#733539';
+      ctx.lineWidth = 5.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(238, 280);
+      ctx.quadraticCurveTo(256, 269, 274, 280);
       ctx.stroke();
     } else {
       ctx.strokeStyle = '#733539';
@@ -159,26 +269,35 @@
     const bodyPivot = new THREE.Group();
     root.add(bodyPivot);
 
-    // 5 Functional Role & Noble Outfits (softened tones, zero glare)
+    // 10 Exquisite Storybook & Couture Outfits (distinct 3D silhouettes, lace/fur/veil/petal/train layers, soft eye-care tones)
     const allOutfits = [
-      { id: 'linen',   name: '初心亚麻裙', cape: 0x997d64, dressTop: 0x826852, dressSkirt: 0xdfd5c5, trim: 0xc9a97c, ribbon: 0xb86e62, boots: 0x543a2e },
-      { id: 'farmer',  name: '田园农艺装', cape: 0x4e8260, dressTop: 0x5c916d, dressSkirt: 0xe3dcc8, trim: 0xdba948, ribbon: 0xd98a3d, boots: 0x573d2b },
-      { id: 'chef',    name: '皇家主厨装', cape: 0xb84944, dressTop: 0xc7564e, dressSkirt: 0xe8dfd3, trim: 0xdeb04e, ribbon: 0xd64f61, boots: 0x543328 },
-      { id: 'angler',  name: '沧海渔歌裙', cape: 0x3976a1, dressTop: 0x458cb3, dressSkirt: 0xd4e6ed, trim: 0xe3cc88, ribbon: 0x62bec7, boots: 0x2e516b },
-      { id: 'empress', name: '星夜领主装', cape: 0x443570, dressTop: 0x34275c, dressSkirt: 0xd8d2eb, trim: 0xe6be4c, ribbon: 0xad68e3, boots: 0x2a2145 }
+      { id: 'linen',   name: '绯樱珍珠礼裙', cape: 0xc44f69, dressTop: 0xb5445e, dressSkirt: 0xf4eadf, trim: 0xe6be68, ribbon: 0xda647e, boots: 0x6e3645, gem: 0xf05682, accent: 0xfff6ee, lace: true, cuffs: true },
+      { id: 'farmer',  name: '田园花语围裙', cape: 0x4b8560, dressTop: 0x58946c, dressSkirt: 0xeee5d1, trim: 0xdba948, ribbon: 0xd98441, boots: 0x573d2b, gem: 0x76db9b, accent: 0xfaf5eb, apron: 'floral' },
+      { id: 'chef',    name: '绯红甜点主厨裙', cape: 0xb84446, dressTop: 0xc95050, dressSkirt: 0xf2e8dc, trim: 0xe3b34f, ribbon: 0xd95568, boots: 0x59322c, gem: 0xf26b7a, accent: 0xfffaf2, apron: 'chef' },
+      { id: 'angler',  name: '沧海人鱼纱裙', cape: 0x2f74a3, dressTop: 0x3b8bb8, dressSkirt: 0xdbf0f7, trim: 0xe8d292, ribbon: 0x58c7cf, boots: 0x284e69, gem: 0x6eeeff, accent: 0x8be8f5, veil: true, cuffs: true },
+      { id: 'empress', name: '星夜天鹅绒礼服', cape: 0x3d2f6e, dressTop: 0x2d2157, dressSkirt: 0xdfd8f2, trim: 0xebc252, ribbon: 0x9f64e0, boots: 0x261d42, gem: 0xb482ff, accent: 0x8f72e6, train: true, halo: 'star', cuffs: true },
+      { id: 'frost',   name: '雾凇天鹅绒冬裙', cape: 0x5d93ba, dressTop: 0x4c7fa6, dressSkirt: 0xe9f3fa, trim: 0xd6e6f5, ribbon: 0x7fbbe3, boots: 0x395873, gem: 0x96f2ff, accent: 0xf7fbff, fur: true },
+      { id: 'sakura',  name: '落樱翩跹舞裙', cape: 0xde7397, dressTop: 0xd16087, dressSkirt: 0xfbe8ef, trim: 0xf0c375, ribbon: 0xf08cae, boots: 0x853f58, gem: 0xff82ad, accent: 0xffbfd4, lace: true, petals: true, cuffs: true },
+      { id: 'coral',   name: '珊瑚流光晚礼服', cape: 0xd96c66, dressTop: 0xcc5c58, dressSkirt: 0xfcebe3, trim: 0xf2cd7e, ribbon: 0xd67ab1, boots: 0x753844, gem: 0xff9e8a, accent: 0xffb8cf, veil: true, lace: true, cuffs: true },
+      { id: 'amber',   name: '琥珀金秋宫廷裙', cape: 0xa64b2a, dressTop: 0x8f3c22, dressSkirt: 0xf5e5cb, trim: 0xeba844, ribbon: 0xa82f3d, boots: 0x4f271d, gem: 0xffb347, accent: 0xf5c376, lace: true, train: true, cuffs: true },
+      { id: 'aurora',  name: '极光星冕华服', cape: 0x265873, dressTop: 0x1e4763, dressSkirt: 0xe6f7f5, trim: 0xf5cf6e, ribbon: 0x5fd4c4, boots: 0x1b394d, gem: 0x7affea, accent: 0x78f0dc, lace: true, train: true, veil: true, halo: 'aurora', cuffs: true }
     ];
 
     const mats = {
       skin: new THREE.MeshStandardMaterial({ color: 0xefd0bc, emissive: new THREE.Color(0xc48b70), emissiveIntensity: 0.06, roughness: 0.92 }),
       hair: new THREE.MeshStandardMaterial({ color: 0x422724, roughness: 0.86 }),
-      cape: new THREE.MeshStandardMaterial({ color: 0x997d64, roughness: 0.86 }),
-      dressTop: new THREE.MeshStandardMaterial({ color: 0x826852, roughness: 0.86 }),
-      dressSkirt: new THREE.MeshStandardMaterial({ color: 0xdfd5c5, roughness: 0.9 }),
-      trim: new THREE.MeshStandardMaterial({ color: 0xc9a97c, roughness: 0.45, metalness: 0.40 }),
-      ribbon: new THREE.MeshStandardMaterial({ color: 0xb86e62, roughness: 0.82 }),
-      boots: new THREE.MeshStandardMaterial({ color: 0x543a2e, roughness: 0.88 }),
+      cape: new THREE.MeshStandardMaterial({ color: 0xc44f69, roughness: 0.84 }),
+      dressTop: new THREE.MeshStandardMaterial({ color: 0xb5445e, roughness: 0.84 }),
+      dressSkirt: new THREE.MeshStandardMaterial({ color: 0xf4eadf, roughness: 0.88 }),
+      trim: new THREE.MeshStandardMaterial({ color: 0xe6be68, roughness: 0.38, metalness: 0.48 }),
+      ribbon: new THREE.MeshStandardMaterial({ color: 0xda647e, roughness: 0.80 }),
+      boots: new THREE.MeshStandardMaterial({ color: 0x6e3645, roughness: 0.86 }),
       crownGold: new THREE.MeshStandardMaterial({ color: 0xe3b44c, roughness: 0.35, metalness: 0.65 }),
-      crownGem: new THREE.MeshStandardMaterial({ color: 0xe0527e, emissive: new THREE.Color(0xc23862), emissiveIntensity: 0.32, roughness: 0.28 })
+      crownGem: new THREE.MeshStandardMaterial({ color: 0xf05682, emissive: new THREE.Color(0xc23862), emissiveIntensity: 0.34, roughness: 0.28 }),
+      pearl: new THREE.MeshStandardMaterial({ color: 0xfff8f0, emissive: new THREE.Color(0xe6d2c0), emissiveIntensity: 0.10, roughness: 0.32, metalness: 0.12 }),
+      accent: new THREE.MeshStandardMaterial({ color: 0xfff6ee, roughness: 0.82 }),
+      veil: new THREE.MeshStandardMaterial({ color: 0x8be8f5, emissive: new THREE.Color(0x3a8ca8), emissiveIntensity: 0.16, roughness: 0.35, transparent: true, opacity: 0.62, side: THREE.DoubleSide }),
+      fur: new THREE.MeshStandardMaterial({ color: 0xf7fbff, roughness: 0.96 })
     };
 
     const shadowDisc = new THREE.Mesh(
@@ -260,6 +379,136 @@
     backBow.add(new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), mats.trim));
     bodyPivot.add(backBow);
 
+    // Modular Couture Dress Layers (Scalloped Lace & Pearls, Apron & Corsage, Mermaid Organza Veil, Court Train, Winter Fur, Sakura Petals)
+    const laceRuffleGroup = new THREE.Group();
+    const ruffleGeo = new THREE.SphereGeometry(0.068, 8, 7);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const pleat = new THREE.Mesh(ruffleGeo, i % 2 === 0 ? mats.accent : mats.pearl);
+      pleat.scale.set(1.18, 0.62, 0.72);
+      pleat.position.set(Math.sin(a) * 0.462, 0.205, Math.cos(a) * 0.462);
+      pleat.rotation.y = a;
+      laceRuffleGroup.add(pleat);
+    }
+    const waistSash = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.022, 8, 22), mats.trim);
+    waistSash.rotation.x = Math.PI / 2;
+    waistSash.position.y = 0.65;
+    laceRuffleGroup.add(waistSash);
+    for (let i = 0; i < 3; i++) {
+      const btnPearl = new THREE.Mesh(new THREE.SphereGeometry(0.021, 8, 8), mats.pearl);
+      btnPearl.position.set(0, 0.71 + i * 0.065, 0.205 - i * 0.006);
+      laceRuffleGroup.add(btnPearl);
+    }
+    const waistGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.038, 0), mats.crownGem);
+    waistGem.position.set(0, 0.64, 0.228);
+    laceRuffleGroup.add(waistGem);
+    bodyPivot.add(laceRuffleGroup);
+
+    const apronGroup = new THREE.Group();
+    apronGroup.visible = false;
+    const apronPanel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.215, 0.455, 0.42, 16, 1, true, -0.88, 1.76),
+      mats.accent
+    );
+    apronPanel.material.side = THREE.DoubleSide;
+    apronPanel.position.y = 0.44;
+    apronGroup.add(apronPanel);
+    const apronHem = new THREE.Mesh(new THREE.TorusGeometry(0.452, 0.018, 6, 16, 1.72), mats.trim);
+    apronHem.rotation.set(Math.PI / 2, 0, Math.PI * 0.5 - 0.86);
+    apronHem.position.y = 0.235;
+    apronGroup.add(apronHem);
+    const floralCorsage = new THREE.Group();
+    floralCorsage.position.set(0.18, 0.64, 0.14);
+    for (let i = 0; i < 5; i++) {
+      const fa = (i / 5) * Math.PI * 2;
+      const fp = new THREE.Mesh(new THREE.SphereGeometry(0.028, 7, 6), mats.ribbon);
+      fp.position.set(Math.cos(fa) * 0.032, Math.sin(fa) * 0.032, 0);
+      floralCorsage.add(fp);
+    }
+    floralCorsage.add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), mats.crownGold));
+    apronGroup.add(floralCorsage);
+    const chefButtons = new THREE.Group();
+    [-0.055, 0.055].forEach((bx) => {
+      [0.71, 0.79, 0.86].forEach((by) => {
+        const cb = new THREE.Mesh(new THREE.SphereGeometry(0.02, 7, 6), mats.crownGold);
+        cb.position.set(bx, by, 0.198);
+        chefButtons.add(cb);
+      });
+    });
+    apronGroup.add(chefButtons);
+    bodyPivot.add(apronGroup);
+
+    const seaVeilGroup = new THREE.Group();
+    seaVeilGroup.visible = false;
+    [-1, 1].forEach((s) => {
+      const fin = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.20, 0.54, 0.48, 14, 1, true, s > 0 ? 0.35 : Math.PI + 0.35, 2.15),
+        mats.veil
+      );
+      fin.position.set(s * 0.03, 0.43, -0.02);
+      seaVeilGroup.add(fin);
+    });
+    for (let i = -3; i <= 3; i++) {
+      const pr = new THREE.Mesh(new THREE.SphereGeometry(i === 0 ? 0.032 : 0.02, 8, 8), mats.pearl);
+      const pa = i * 0.24;
+      pr.position.set(Math.sin(pa) * 0.24, 0.62 - Math.abs(i) * 0.018, Math.cos(pa) * 0.24);
+      seaVeilGroup.add(pr);
+    }
+    bodyPivot.add(seaVeilGroup);
+
+    const royalTrainGroup = new THREE.Group();
+    royalTrainGroup.visible = false;
+    const trainSkirt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.20, 0.58, 0.52, 16, 1, true, Math.PI - 1.18, 2.36),
+      mats.cape
+    );
+    trainSkirt.material.side = THREE.DoubleSide;
+    trainSkirt.position.set(0, 0.39, -0.07);
+    trainSkirt.rotation.x = -0.16;
+    royalTrainGroup.add(trainSkirt);
+    [-1, 1].forEach((s) => {
+      const pannier = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), mats.dressTop);
+      pannier.scale.set(0.92, 0.78, 1.18);
+      pannier.position.set(s * 0.22, 0.55, -0.02);
+      royalTrainGroup.add(pannier);
+      const panTrim = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.016, 6, 14), mats.trim);
+      panTrim.position.set(s * 0.23, 0.52, -0.02);
+      panTrim.rotation.y = Math.PI * 0.5;
+      royalTrainGroup.add(panTrim);
+    });
+    bodyPivot.add(royalTrainGroup);
+
+    const winterFurGroup = new THREE.Group();
+    winterFurGroup.visible = false;
+    const furBallGeo = new THREE.SphereGeometry(0.068, 9, 8);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const fb = new THREE.Mesh(furBallGeo, mats.fur);
+      fb.scale.set(1.12, 0.85, 1.12);
+      fb.position.set(Math.sin(a) * 0.19, 0.93, Math.cos(a) * 0.19);
+      winterFurGroup.add(fb);
+    }
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const hb = new THREE.Mesh(furBallGeo, mats.fur);
+      hb.scale.set(1.22, 0.78, 1.15);
+      hb.position.set(Math.sin(a) * 0.468, 0.215, Math.cos(a) * 0.468);
+      winterFurGroup.add(hb);
+    }
+    bodyPivot.add(winterFurGroup);
+
+    const sakuraPetalGroup = new THREE.Group();
+    sakuraPetalGroup.visible = false;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.2;
+      const pet = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 8), i % 2 ? mats.accent : mats.ribbon);
+      pet.scale.set(0.95, 1.42, 0.34);
+      pet.position.set(Math.sin(a) * 0.30, 0.51, Math.cos(a) * 0.30);
+      pet.rotation.set(0.36 * Math.cos(a), a, -0.36 * Math.sin(a));
+      sakuraPetalGroup.add(pet);
+    }
+    bodyPivot.add(sakuraPetalGroup);
+
     // Arms & Held Tools
     const leftArm = new THREE.Group();
     leftArm.position.set(-0.24, 0.88, 0);
@@ -272,6 +521,15 @@
     const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), mats.skin);
     leftHand.position.y = -0.30;
     leftArm.add(leftHand);
+    const leftCuff = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.02, 7, 14), mats.pearl);
+    leftCuff.rotation.x = Math.PI / 2;
+    leftCuff.position.y = -0.25;
+    leftArm.add(leftCuff);
+    const leftFurCuff = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.028, 8, 14), mats.fur);
+    leftFurCuff.rotation.x = Math.PI / 2;
+    leftFurCuff.position.y = -0.25;
+    leftFurCuff.visible = false;
+    leftArm.add(leftFurCuff);
     leftArm.rotation.z = 0.25;
     bodyPivot.add(leftArm);
 
@@ -287,6 +545,15 @@
     const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 10), mats.skin);
     rightHand.position.set(0, -0.25, 0.16);
     rightArm.add(rightHand);
+    const rightCuff = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.02, 7, 14), mats.pearl);
+    rightCuff.rotation.x = Math.PI / 2 - 0.52;
+    rightCuff.position.set(0, -0.22, 0.125);
+    rightArm.add(rightCuff);
+    const rightFurCuff = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.028, 8, 14), mats.fur);
+    rightFurCuff.rotation.x = Math.PI / 2 - 0.52;
+    rightFurCuff.position.set(0, -0.22, 0.125);
+    rightFurCuff.visible = false;
+    rightArm.add(rightFurCuff);
     rightArm.rotation.x = -0.45;
     rightArm.rotation.z = -0.18;
     bodyPivot.add(rightArm);
@@ -388,12 +655,26 @@
     const empressHalo = new THREE.Group();
     empressHalo.position.set(0, 0.95, 0);
     empressHalo.visible = false;
+    const haloRingMat = new THREE.MeshBasicMaterial({ color: 0xe6c873, transparent: true, opacity: 0.68 });
     const haloRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.62, 0.016, 8, 32),
-      new THREE.MeshBasicMaterial({ color: 0xe6c873, transparent: true, opacity: 0.65 })
+      haloRingMat
     );
     haloRing.rotation.x = Math.PI * 0.42;
     empressHalo.add(haloRing);
+    const haloOuterRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.76, 0.012, 8, 32),
+      new THREE.MeshBasicMaterial({ color: 0x7affea, transparent: true, opacity: 0.52 })
+    );
+    haloOuterRing.rotation.x = -Math.PI * 0.36;
+    haloOuterRing.visible = false;
+    empressHalo.add(haloOuterRing);
+    for (let i = 0; i < 4; i++) {
+      const ha = (i / 4) * Math.PI * 2;
+      const starGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), mats.crownGem);
+      starGem.position.set(Math.cos(ha) * 0.62, Math.sin(ha) * 0.15, Math.sin(ha) * 0.60);
+      empressHalo.add(starGem);
+    }
     bodyPivot.add(empressHalo);
 
     // Head & Face
@@ -440,11 +721,15 @@
     headGroup.add(faceShell);
 
     let currentExpr = 'normal';
+    let conditionExpr = 'normal';
     function setExpression(expr) {
       if (expr === currentExpr) return;
       currentExpr = expr;
       drawKawaiiFace(faceCtx, 512, 384, expr);
       faceTex.needsUpdate = true;
+    }
+    function setConditionExpr(expr) {
+      conditionExpr = expr || 'normal';
     }
 
     const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.332, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.60), mats.hair);
@@ -481,12 +766,28 @@
     headGroup.add(ahoge);
 
     const hairTails = [];
+    const hairFlowers = [];
     [-1, 1].forEach((s) => {
       const tp = new THREE.Group();
       tp.position.set(s * 0.22, -0.06, -0.18);
       const tie = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), mats.ribbon);
       tie.scale.set(1.35, 0.85, 0.85);
       tp.add(tie);
+      const tiePearl = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), mats.pearl);
+      tiePearl.position.set(s * 0.045, 0.02, 0.042);
+      tp.add(tiePearl);
+      const blossom = new THREE.Group();
+      blossom.position.set(s * 0.065, 0.03, 0.035);
+      blossom.visible = false;
+      for (let k = 0; k < 5; k++) {
+        const ka = (k / 5) * Math.PI * 2;
+        const bp = new THREE.Mesh(new THREE.SphereGeometry(0.024, 7, 6), mats.accent);
+        bp.position.set(Math.cos(ka) * 0.026, Math.sin(ka) * 0.026, 0);
+        blossom.add(bp);
+      }
+      blossom.add(new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), mats.crownGold));
+      tp.add(blossom);
+      hairFlowers.push(blossom);
       const lock1 = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10), mats.hair);
       lock1.scale.set(0.85, 1.55, 0.85);
       lock1.position.set(s * 0.04, -0.17, -0.03);
@@ -520,18 +821,45 @@
     headGroup.add(crownGroup);
 
     let outfitIdx = 0;
-    function setOutfit(idx) {
-      outfitIdx = ((idx % allOutfits.length) + allOutfits.length) % allOutfits.length;
-      const o = allOutfits[outfitIdx];
+    function applyOutfitVisual(idx) {
+      const safeIdx = ((idx % allOutfits.length) + allOutfits.length) % allOutfits.length;
+      const o = allOutfits[safeIdx];
       mats.cape.color.setHex(o.cape);
       mats.dressTop.color.setHex(o.dressTop);
       mats.dressSkirt.color.setHex(o.dressSkirt);
       mats.trim.color.setHex(o.trim);
       mats.ribbon.color.setHex(o.ribbon);
       mats.boots.color.setHex(o.boots);
-      empressHalo.visible = outfitIdx === 4;
-      return o.name;
+      mats.crownGem.color.setHex(o.gem || 0xf05682);
+      mats.crownGem.emissive.setHex(o.gem || 0xc23862);
+      mats.accent.color.setHex(o.accent || 0xfff6ee);
+      mats.veil.color.setHex(o.accent || 0x8be8f5);
+
+      laceRuffleGroup.visible = !!o.lace;
+      apronGroup.visible = !!o.apron;
+      floralCorsage.visible = o.apron === 'floral';
+      chefButtons.visible = o.apron === 'chef';
+      seaVeilGroup.visible = !!o.veil;
+      royalTrainGroup.visible = !!o.train;
+      winterFurGroup.visible = !!o.fur;
+      sakuraPetalGroup.visible = !!o.petals;
+      leftCuff.visible = rightCuff.visible = !!o.cuffs && !o.fur;
+      leftFurCuff.visible = rightFurCuff.visible = !!o.fur;
+      hairFlowers.forEach((hf) => { hf.visible = !!o.petals || o.halo === 'aurora'; });
+
+      empressHalo.visible = !!o.halo;
+      haloOuterRing.visible = o.halo === 'aurora';
+      haloRingMat.color.setHex(o.halo === 'aurora' ? 0xf7dc88 : 0xe6c873);
+      return o;
     }
+    function setOutfit(idx) {
+      outfitIdx = ((idx % allOutfits.length) + allOutfits.length) % allOutfits.length;
+      return applyOutfitVisual(outfitIdx).name;
+    }
+    function previewOutfit(idx) {
+      return applyOutfitVisual(idx).name;
+    }
+    applyOutfitVisual(0);
 
     function setRodUpgraded(upgraded) {
       rodShaftMat.color.setHex(upgraded ? 0x3a92b8 : 0x8f6842);
@@ -632,15 +960,17 @@
         setExpression('sleepy');
       } else if (exprOverrideTimer > 0) {
         exprOverrideTimer -= dt;
-        if (exprOverrideTimer <= 0) setExpression('normal');
+        if (exprOverrideTimer <= 0) setExpression(conditionExpr);
       } else {
         blinkTimer -= dt;
         if (blinkTimer <= 0) {
           setExpression('blink');
           if (blinkTimer <= -0.13) {
-            setExpression('normal');
+            setExpression(conditionExpr);
             blinkTimer = 2.6 + Math.random() * 2.8;
           }
+        } else if (currentExpr !== conditionExpr) {
+          setExpression(conditionExpr);
         }
       }
 
@@ -769,7 +1099,10 @@
         }
       }
 
-      if (empressHalo.visible) empressHalo.rotation.y = time * 1.2;
+      if (empressHalo.visible) {
+        empressHalo.rotation.y = time * 1.2;
+        if (haloOuterRing.visible) haloOuterRing.rotation.z = -time * 0.9;
+      }
 
       const targetSwingZ = THREE.MathUtils.clamp(-turnRate * 0.28 + Math.sin(walkCycle) * 0.12 * speedRatio, -0.38, 0.38);
       const targetSwingX = THREE.MathUtils.clamp(0.10 * speedRatio + Math.cos(walkCycle * 2) * 0.07 * speedRatio, -0.28, 0.28);
@@ -786,12 +1119,15 @@
     }
 
     return {
-      rig:{bodyPivot,leftArm,rightArm,leftLeg,rightLeg,hairTails,capelet,headGroup,lanternPivot},
+      rig:{bodyPivot,leftArm,rightArm,leftLeg,rightLeg,hairTails,capelet,headGroup,lanternPivot,ahoge},
       root,
+      outfits: allOutfits,
       setOutfit,
+      previewOutfit,
       getOutfitIndex: () => outfitIdx,
       setRodUpgraded,
       setExpression,
+      setConditionExpr,
       setHeldTool,
       triggerAction,
       triggerHoldShowcase,
