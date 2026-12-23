@@ -75,38 +75,28 @@ window.IsleTown=function({state:s,world:w,scene,villagers,ITEMS:I},hooks){
  [
  ['养蜂人','柚宁',-20,11,'tulip','琥珀蜜蜡','蜂箱旁别跑，它们刚睡醒。','蜂后今年挑了你送来的那种花。'],
  ['牧场主','黎婶',-24,18,'wheat','小牛铃','牛奶还热呢，你拿碗过来。','那头小牛跟着你的脚步声走。'],
- ['草药师','苍耳',-22,-2,'herb','香草签','清晨叶子上的露水，闻着像薄荷。','新做的药包放在了你的小篮子里。'],
- ['稻田画师','米青',-29,6,'rice','稻田小画','别动，你的影子刚好落在水里。','画里有只藏在稻穗后面的猫。']],
+ ['稻田画师','米青',-28,5,'rice','稻田小画','别动，你的影子刚好落在水里。','画里有只藏在稻穗后面的猫。']],
  [
  ['制帆师','白帆',24,30,'cotton','碎帆布','手指沿着线摸，就知道风往哪儿跑。','我把剩下的布缝成你的小旗了。'],
  ['调饮师','暮里',30,38,'berry','蓝玻璃杯','我的第一杯莓子汽水，差点掀了屋顶。','今天只加两颗莓子。你先尝。'],
  ['海图师','陆遥',34,36,'shell','退潮图','地图上空着的地方，未必没有路。','看，那里是退潮才露头的小路。'],
- ['船医','苏合',27,40,'potion','银药匙','我最怕的病人，是说自己没事的人。','药匙给你，给同行的人也留一瓶吧。']],
+ ['船医','苏合',27,40,'potion','银药匙','我最怕的病人，是说自己没事的人。','药匙给你，给同行的人也留一瓶吧。'],
+ ['灯港歌者','潮声',32,31,'tea','旧口琴','等晚潮上来，我给码头上的船吹支小调。','这首曲子没名字，就叫风停的时候吧。']],
  [
  ['星象师','北辞',31,-39,'night_shroom','微光星盘','有颗星每天都迟到三分钟。','它又迟到了。今晚陪我再等一小会儿？'],
- ['弓匠','羽川',25,-35,'wood','翠羽箭','箭离弦时，别急着看靶子。','这一支的尾羽和你的披风很配。'],
- ['刻石人','石榴',35,-32,'crystal','山石印','石头里有裂缝，光才能进来。','我给你刻了一盏小灯。'],
- ['瞭望员','汐生',29,-28,'pearl','远望镜','上一班船的水手还欠我一首歌。','听见了吗？他真的在甲板上唱了。']],
+ ['瞭望员','汐生',28,-30,'pearl','远望镜','上一班船的水手还欠我一首歌。','听见了吗？他真的在甲板上唱了。']],
  [
- ['雪橇手','冬生',-6,17,'resin','松木滑片','下坡时脚跟别离地。','风把我们的脚印都吹到一起了。'],
  ['汤屋婆婆','阿沅',6,-5,'tea','绣花手巾','冷透了先捂手，慢慢下水。','给你晒了条暖手巾。'],
- ['雪雕师','白榆',-11,-11,'crystal','冰兔','耳朵总雕歪，像不像你家那只灵狐？','你看，歪耳朵也挺好看。'],
- ['司炉人','小烬',-9,6,'wood','暖炉芯','火快灭的时候要留点空隙。','灰里还藏着一点火星，我替你存好了。']],
+ ['雪雕师','白榆',-11,-11,'crystal','冰兔','耳朵总雕歪，像不像你家那只灵狐？','你看，歪耳朵也挺好看。']],
  [
  ['花笺师','樱禾',10,-1,'bloom','压花纸','落在纸上的花，可比树上的留得久。','寄信的人一定舍不得拆。'],
- ['风筝匠','纸鸢',-8,15,'cotton','燕尾线轮','走，咱们把风筝放到云后面去。','线头系在这儿了，替我拿稳。'],
  ['茶师','竹弦',0,-12,'herb','青瓷盏','第一泡闻香，第二泡才请你喝。','尝尝，今年的茶回甘很快。'],
  ['小提琴手','鹿音',15,6,'perfume','弦音盒','有个音我怎么拉都不对。','听，是风替我补上了那一拍。']],
  [
  ['潜水师','沫沫',0,13,'shell','螺纹哨','看泡泡往哪儿走，那里就是水面。','你下次来，我带你听礁石唱歌。'],
- ['盐工','夏叔',-18,7,'tomato','盐晶瓶','番茄上撒一点海盐，特别甜。','试试这一罐，晒足了七天。'],
- ['救生员','阿岚',18,-3,'wood','救生绳','水里觉得累了，就顺着绳子回岸。','结打好了。现在我放心些了。'],
  ['珊瑚学者','丹朱',7,-11,'pearl','珊瑚拓片','不要摘它，拿纸拓个影子就好。','这枝珊瑚比我爷爷年纪还大。']],
  [
- ['糖果师','栗秋',11,-4,'maple','糖纸星','糖浆拉成细丝才算熬好了。','这颗藏在袖口，别让小松鼠看见。'],
- ['木雕师','简朴',-11,0,'wood','枫木马','我小时候，也想骑着木马出海。','送给你，它可不怕水。'],
- ['林间信使','枫叶',3,18,'bun','落叶邮票','林子里有一条只送慢信的小路。','你寄出的那封，已经有人签收了。'],
- ['猎人','阿隼',0,-15,'apple','松果坠','弓先放下。小鹿在学走路。','我们等它跟上妈妈再出发。']]
+ ['木雕师','简朴',-9,2,'wood','枫木马','这座枫叶岛平时就我一个人，安静得能听见落叶。','送给你这匹枫木马，它可不怕水。']]
  ]
 
  // Real home cottages + afternoon social spots for core 4-region residents
@@ -117,16 +107,14 @@ window.IsleTown=function({state:s,world:w,scene,villagers,ITEMS:I},hooks){
   town0_3:{hx:-8.6,hz:36.2,sx:16.5,sz:15.2},
   town1_0:{hx:-19.6,hz:16.2,sx:-23.0,sz:13.2},
   town1_1:{hx:-20.4,hz:18.5,sx:-24.2,sz:13.5},
-  town1_2:{hx:-29.0,hz:-5.0,sx:-26.5,sz:3.5},
-  town1_3:{hx:-29.6,hz:-7.2,sx:-27.6,sz:3.8},
+  town1_2:{hx:-29.0,hz:-5.0,sx:-26.5,sz:4.2},
   town2_0:{hx:24.0,hz:35.2,sx:29.5,sz:34.2},
   town2_1:{hx:32.2,hz:36.2,sx:31.5,sz:32.5},
   town2_2:{hx:23.4,hz:37.0,sx:30.6,sz:34.4},
   town2_3:{hx:31.8,hz:37.6,sx:32.6,sz:32.2},
+  town2_4:{hx:31.0,hz:33.0,sx:30.2,sz:35.4},
   town3_0:{hx:26.0,hz:-34.8,sx:29.8,sz:-31.6},
-  town3_1:{hx:25.2,hz:-36.6,sx:27.6,sz:-33.0},
-  town3_2:{hx:33.2,hz:-30.5,sx:28.8,sz:-33.2},
-  town3_3:{hx:33.8,hz:-32.0,sx:30.8,sz:-31.2}
+  town3_1:{hx:33.2,hz:-31.5,sx:30.6,sz:-32.0}
  }
 
  // 8 Progressive Resident Side Quests (unlock naturally with regions!)
@@ -178,16 +166,16 @@ window.IsleTown=function({state:s,world:w,scene,villagers,ITEMS:I},hooks){
    ['黎婶，新采的蜂蜜配你家热牛奶绝配！','那今晚收工你可一定来我家喝一碗。'],
    ['小牛今天又偷偷跑去闻郁金香了。','哈哈，连它都知道森语农庄的花香！']
   ]},
-  {a:'town1_2',b:'town1_3',lines:[
-   ['米青，别光顾着画水田，露水重当心受凉。','苍耳哥放心，画完这只稻穗后的小猫我就回屋。']
-  ]},
   {a:'town2_1',b:'town2_3',lines:[
    ['苏合，今晚别又熬到天亮，来杯热莓子茶。','你少往汽水里加冰块我就少操点心啦。']
   ]},
   {a:'town2_0',b:'town2_2',lines:[
    ['陆遥，你那张退潮图真标出新航路啦？','等下次大退潮，咱们请船长奥文开船去探探！']
   ]},
-  {a:'town3_0',b:'town3_3',lines:[
+  {a:'town2_1',b:'town2_4',lines:[
+   ['潮声，今晚海风这么软，不吹一首新调子？','正打算吹呢，等你这杯莓子汽水递过来！']
+  ]},
+  {a:'town3_0',b:'town3_1',lines:[
    ['汐生，今晚灯塔的星光能照多远？','海那边来的船老远就能看见，今晚风也温柔。']
   ]}
  ]
@@ -234,9 +222,13 @@ window.IsleTown=function({state:s,world:w,scene,villagers,ITEMS:I},hooks){
   panel(names[i]+'　·　岛民',d=>{
    btn(d,'返回群岛',index)
    const list=villagers.filter(v=>area(v)===i)
-   const count=list.filter(v=>L.keepsakes[v.id]).length
-   el(d,'p','纪念物 '+count+' / 4　·　完成四位新朋友的心愿')
-   if(count===4&&!L.townGifts[i])btn(d,'收下谢礼 · 70 金和药水',()=>{L.townGifts[i]=true;s.coins+=70;add('potion',1);xp(32);save();directory(i)},'gold')
+   const locals=list.filter(v=>v.town===i)
+   const total=locals.length
+   const count=locals.filter(v=>L.keepsakes[v.id]).length
+   if(total>0){
+    el(d,'p','纪念物 '+count+' / '+total+'　·　'+(total===1?'完成这位朋友的心愿':'完成本地 '+total+' 位朋友的心愿'))
+    if(count===total&&!L.townGifts[i])btn(d,'收下谢礼 · 70 金和药水',()=>{L.townGifts[i]=true;s.coins+=70;add('potion',1);xp(32);save();directory(i)},'gold')
+   }
    for(const v of list){
     const f=L.people[v.id],kept=L.keepsakes[v.id],sq=sideQuestOf(v)
     const sqTag=sq?(sqStatus(sq.id)===2?' · 支线✓':sqStatus(sq.id)===1?' · 支线进行中':' · 有支线！'):''
@@ -275,9 +267,10 @@ window.IsleTown=function({state:s,world:w,scene,villagers,ITEMS:I},hooks){
 
  function tick(){
   for(let i=1;i<8;i++)if(unlock(i)&&!L.announced[i]){
-   for(const v of villagers)if(v.town===i)position(v)
-   if(villagers.some(v=>v.town===i&&!v.initial))continue
-   L.announced[i]=true;toast(names[i]+'　·　有四位新邻居与全新支线等你认识')
+   const locals=villagers.filter(v=>v.town===i)
+   for(const v of locals)position(v)
+   if(locals.some(v=>!v.initial))continue
+   L.announced[i]=true;toast(names[i]+'　·　'+(locals.length===1?'岛上住着一位安静的老朋友等你认识':'有 '+locals.length+' 位新朋友等你认识'))
   }
  }
  return {clear,greet,index,unlock,area,names,tick,listSideQuests,sqStatus,SOCIAL_PAIRS,available:v=>!!s.regions[v.region]&&unlock(area(v))}
